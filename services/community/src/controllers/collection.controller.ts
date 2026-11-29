@@ -5,6 +5,10 @@ import { CatalogClient } from '../clients/catalog.client';
 
 const NAME_MAX_LENGTH = 100;
 const DESCRIPTION_MAX_LENGTH = 2000;
+// AM collectionAsset Limit List: maxAssetsPerCollection.
+const MAX_ASSETS_PER_COLLECTION = 1000;
+// catalog /internal/assets answers at most this many ids at once.
+const SUMMARY_BATCH = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Whole number from the query string. max = null means no upper limit.
@@ -46,6 +50,19 @@ function readId(value: unknown): string{
     return value;
 }
 
+
+// Name and type of each asset, in the given order; an asset deleted in the meantime is left out.
+async function assetListOf(assetIds: string[]) {
+  const summaries = new Map<string, { id: string; name: string; type: string }>();
+  for (let start = 0; start < assetIds.length; start += SUMMARY_BATCH) {
+    const batch = await CatalogClient.assetSummaries(assetIds.slice(start, start + SUMMARY_BATCH));
+    batch.forEach((asset, id) => summaries.set(id, asset));
+  }
+  return assetIds
+    .map((assetId) => summaries.get(assetId))
+    .filter((asset) => asset !== undefined)
+    .map((asset) => ({ id: asset.id, name: asset.name, type: asset.type }));
+}
 
 function toCollectionView(collection: Collection) {
   return {
@@ -112,5 +129,33 @@ export const CollectionController = {
         total
       }})
 
-  }
+  },
+
+  // US-11, AM collection/addAsset, POST /api/collections/:id/assets { assetId }: the owner adds an existing asset
+  // to the collection, once. -> the collection with all its assets (assetList: id, name, type).
+  async addAsset(req: Request<{ id: string }>, res: Response) {
+    const collectionId = readId(req.params.id).toLowerCase();
+    const body = (req.body ?? {}) as { assetId?: unknown };
+    if (typeof body.assetId !== 'string' || !UUID.test(body.assetId)) {
+      throw new HttpError(400, '"assetId" must be a UUID');
+    }
+    const assetId = body.assetId.toLowerCase();
+
+    const collection = await CollectionModel.findById(collectionId);
+    if (!collection) throw new HttpError(404, 'Collection does not exist');
+    // Also for an admin: only the owner can change the collection (AM userNotOwner).
+    if (collection.ownerId !== res.locals.userId) throw new HttpError(403, 'Only the owner can change the collection');
+
+    const asset = (await CatalogClient.assetSummaries([assetId])).get(assetId);
+    if (!asset) throw new HttpError(404, 'Asset does not exist');
+
+    const assetIds = await CollectionModel.listAssetIds(collectionId);
+    if (assetIds.includes(assetId)) throw new HttpError(409, 'The asset is already in the collection');
+    if (assetIds.length >= MAX_ASSETS_PER_COLLECTION) {
+      throw new HttpError(409, `A collection can have at most ${MAX_ASSETS_PER_COLLECTION} assets`);
+    }
+    await CollectionModel.addAsset(collectionId, assetId);
+
+    res.status(201).json({ ...toCollectionView(collection), assetList: await assetListOf([...assetIds, assetId]) });
+  },
 };

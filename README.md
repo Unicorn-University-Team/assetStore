@@ -434,6 +434,7 @@ vidí jen on.
 |---|---|---|---|
 | `POST` | `/api/collections` | přihlášený | COL-1: `{ name, description? }` → **201** kolekce |
 | `GET` | `/api/collections` | přihlášený | vlastní kolekce od nejnovějších: `{ itemList }` |
+| `POST` | `/api/collections/:id/assets` | vlastník kolekce | US-11: `{ assetId }` → **201** kolekce s `assetList: [{ id, name, type }]`; cizí kolekce **403** (i pro admina), neexistující kolekce nebo asset **404**, asset už v kolekci **409**, nejvýš 1000 assetů v kolekci (**409**) |
 
 - `name` je povinný, 1–100 znaků, `description` nepovinný, nejvýš 2000 znaků (obojí se ořízne), jinak **400**.
   Bez přihlášení **401**.
