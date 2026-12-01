@@ -368,3 +368,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .collection-form { margin: 0 0 20px; }
 .collection-form h2 { margin: 0; font-size: 18px; }
 .collection-form-actions { gap: 10px; }
+.collection-name-link { color: inherit; text-decoration: none; }
+.collection-name-link:hover { color: #3355e0; }
+.collection-name-link:focus-visible, .collection-asset-link:focus-visible { outline: 2px solid #3355e0; outline-offset: 3px; border-radius: 3px; }
+.collection-detail-page { padding-bottom: 70px; }
+.collection-detail-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 24px 0 28px; padding-bottom: 22px; border-bottom: 1px solid #e8e8e8; }
+.collection-detail-heading h1 { margin: 5px 0 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.collection-detail-description { max-width: 720px; margin: 10px 0 0; color: #666; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.collection-assets-list { margin: 0; padding: 0; list-style: none; border: 1px solid #e8e8e8; border-radius: 8px; overflow: hidden; }
+.collection-assets-list li + li { border-top: 1px solid #e8e8e8; }
+.collection-asset-link { display: flex; align-items: center; gap: 16px; min-height: 78px; padding: 14px 18px; color: inherit; text-decoration: none; transition: background .15s ease; }
+.collection-asset-link:hover { background: #f7f8ff; }
+.collection-asset-mark { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 7px; color: #3355e0; background: #edf0ff; font-size: 20px; }
+.collection-asset-copy { display: grid; min-width: 0; gap: 5px; }
+.collection-asset-copy strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.collection-asset-copy > span { color: #777; font-size: 11px; }
+.collection-asset-open { margin-left: auto; color: #3355e0; font-size: 12px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 600px) {
+  .collection-detail-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .collection-asset-link { gap: 11px; padding: 12px; }
+  .collection-asset-mark { width: 36px; height: 36px; }
+  .collection-asset-open { font-size: 0; }
+  .collection-asset-open::after { content: '↗'; font-size: 16px; }
+}
