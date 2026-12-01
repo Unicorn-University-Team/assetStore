@@ -13,7 +13,7 @@
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck:tests && npm run test:us10",
+    "test": "npm run typecheck:tests && vitest run --config ../../vitest.config.mts services/community/test",
     "test:us10": "vitest run --config ../../vitest.config.mts services/community/test/us-10-collection-visibility.spec.ts",
     "typecheck:tests": "tsc --project tsconfig.test.json",
     "db:generate": "prisma generate",

@@ -113,14 +113,12 @@ export const ReportController = {
     res.json(toReportView(report, await namesFor([report])));
   },
 
-  // US-7, POST /api/reports/:id/reject (admin): open -> rejected; a decided report is a 409.
   // US-6, AM report/accept, POST /api/reports/:id/accept (admin): open -> resolved and one confirmed violation of the
   // asset owner (identity; at the fifth the owner is suspended). Deleting the asset or the owner is a separate step.
   async accept(req: Request<{ id: string }>, res: Response) {
     const adminId: string = res.locals.userId;
     const report = await findReport(req.params.id);
     if (report.status !== 'open') throw new HttpError(409, `The report is already ${report.status}`);
-    if (!report.assetOwnerId) throw new HttpError(409, 'The owner of the reported asset is not known');
 
     // AM step 4, then step 5; if step 5 fails, step 6 takes the violation back.
     const owner = await IdentityClient.addViolation(report.assetOwnerId, report.id);
@@ -133,7 +131,11 @@ export const ReportController = {
       if (now?.status !== 'resolved') await IdentityClient.removeViolation(report.assetOwnerId, report.id);
       throw error;
     }
-    if (!accepted) throw new HttpError(404, 'Report not found');
+    if (!accepted) {
+      // The report was deleted meanwhile (for example together with its asset): the violation must not stay.
+      await IdentityClient.removeViolation(report.assetOwnerId, report.id);
+      throw new HttpError(404, 'Report not found');
+    }
 
     res.json({
       ...toReportView(accepted),
@@ -142,6 +144,7 @@ export const ReportController = {
     });
   },
 
+  // US-7, POST /api/reports/:id/reject (admin): open -> rejected; a decided report is a 409.
   async reject(req: Request<{ id: string }>, res: Response) {
     const report = UUID.test(req.params.id) ? await ReportModel.reject(req.params.id, res.locals.userId) : null;
     if (!report) throw new HttpError(404, 'Report not found');
