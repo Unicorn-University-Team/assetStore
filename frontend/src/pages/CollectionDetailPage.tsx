@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { describeFailure } from '../api/client'
+import { assetTypeLabel } from '../api/assets'
 import { getCollection, type CollectionAssetPage } from '../api/collections'
 import Pagination from '../components/Pagination'
+import AssetTypeIcon from '../components/AssetTypeIcon'
 import StatusMessage from '../components/StatusMessage'
 import { usePageTitle } from '../usePageTitle'
-
-const TYPE_NAMES: Record<string, string> = {
-  '2d': '2D', '3d': '3D', map: 'Map', sound: 'Sound', environment: 'Environment',
-}
 
 export default function CollectionDetailPage() {
   const { id = '' } = useParams()
@@ -32,7 +30,7 @@ export default function CollectionDetailPage() {
 
   const current = loaded?.key === key ? loaded : null
   const collection = current?.data?.collection
-  const missing = current?.status === 404
+  const missing = current?.status === 400 || current?.status === 403 || current?.status === 404
   usePageTitle(collection?.name ?? (missing ? 'Collection not found' : 'Collection'))
 
   function changePage(page: number) {
@@ -72,7 +70,7 @@ export default function CollectionDetailPage() {
       </header>
 
       {current.data?.total === 0 ? (
-        <StatusMessage kind="empty" title="This collection is empty" message="Add assets to this collection from an asset’s detail page.">{backLink}</StatusMessage>
+        <StatusMessage kind="empty" title="This collection is empty">{backLink}</StatusMessage>
       ) : current.data?.collection.assetList.length === 0 ? (
         <StatusMessage kind="empty" title="No assets on this page" message="The collection may have changed since this page was opened.">
           <button type="button" className="button button-primary" onClick={() => changePage(1)}>Go to first page</button>
@@ -83,8 +81,8 @@ export default function CollectionDetailPage() {
             {current.data?.collection.assetList.map((asset) => (
               <li key={asset.id}>
                 <Link className="collection-asset-link" to={`/assets/${encodeURIComponent(asset.id)}`}>
-                  <span className="collection-asset-mark" aria-hidden="true">↗</span>
-                  <span className="collection-asset-copy"><strong>{asset.name}</strong><span>{TYPE_NAMES[asset.type.toLowerCase()] ?? asset.type}</span></span>
+                  <span className="collection-asset-mark"><AssetTypeIcon type={asset.type} /></span>
+                  <span className="collection-asset-copy"><strong>{asset.name}</strong><span>{assetTypeLabel(asset.type)}</span></span>
                   <span className="collection-asset-open">View asset</span>
                 </Link>
               </li>

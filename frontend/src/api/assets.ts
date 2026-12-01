@@ -2,6 +2,13 @@ import { API_URL, apiDelete, apiGet, apiPostForm, apiPut, apiPutForm } from './c
 
 export const ASSET_TYPES = ['2d', '3d', 'map', 'sound', 'environment'] as const
 export type AssetType = (typeof ASSET_TYPES)[number]
+export const ASSET_TYPE_LABELS: Record<string, string> = {
+  '2d': '2D', '3d': '3D', map: 'Map', sound: 'Sound', environment: 'Environment',
+}
+
+export function assetTypeLabel(type: string): string {
+  return ASSET_TYPE_LABELS[type.toLowerCase()] ?? type
+}
 
 // Same whitelist as the catalogue service. Checked again before upload so a rejected file never leaves the browser.
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024
