@@ -959,6 +959,47 @@
                 }
             }
           ]
+        },
+        {
+          "name": "Add asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/{{collectionId}}/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "{{collectionId}}",
+                "assets"
+              ]
+            },
+            "description": "US-11: adds an asset (assetId) to a collection of the logged-in user. Needs Login and Create. 201 = the collection with all its assets (assetList: id, name, type). Another user's collection 403 (also for an admin), unknown collection or asset 404, the asset already in the collection 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"{{assetId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('the asset is in the collection', () => pm.expect(pm.response.json().assetList.map((asset) => asset.id)).to.include(pm.collectionVariables.get('assetId')));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

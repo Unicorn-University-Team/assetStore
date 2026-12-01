@@ -10,3 +10,4 @@ collectionRoutes.use(requireAuth(loadPublicKey));
 collectionRoutes.post('/', CollectionController.create);
 collectionRoutes.get('/', CollectionController.listMy);
 collectionRoutes.get('/:id', CollectionController.get);
+collectionRoutes.post('/:id/assets', CollectionController.addAsset);
