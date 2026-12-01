@@ -1085,6 +1085,37 @@
           ]
         },
         {
+          "name": "Accept (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "accept"
+              ]
+            },
+            "description": "US-6: open \u2192 resolved, the asset owner gets one confirmed violation (at the fifth the owner is suspended). The answer adds assetOwnerStatus and assetOwnerConfirmedViolations. A report that is not open any more answers 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Deny (admin)",
           "request": {
             "method": "POST",
