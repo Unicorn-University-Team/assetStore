@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiGet, describeFailure } from '../api/client'
-import type { Asset } from '../api/assets'
+import { assetTypeLabel, type Asset } from '../api/assets'
 import AssetPreview from '../components/AssetPreview'
 import AssetReviews from '../components/AssetReviews'
 import ReportAsset from '../components/ReportAsset'
@@ -9,10 +9,6 @@ import StatusMessage from '../components/StatusMessage'
 import LiveCount from '../components/LiveCount'
 import { useLiveTick } from '../useLiveTick'
 import { usePageTitle } from '../usePageTitle'
-
-const TYPE_NAMES: Record<string, string> = {
-  '2d': '2D', '3d': '3D', map: 'Map', sound: 'Sound', environment: 'Environment',
-}
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
@@ -98,7 +94,7 @@ export default function AssetDetailPage() {
   }
   if (!asset) return <main className="content-width page-state"><StatusMessage kind="loading" title="Loading asset" /></main>
 
-  const typeName = TYPE_NAMES[asset.type] ?? asset.type
+  const typeName = assetTypeLabel(asset.type)
   return (
     <main className="content-width asset-detail-page">
       {breadcrumbs}
