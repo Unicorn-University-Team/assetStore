@@ -5,6 +5,8 @@ import { RequireAdmin } from './auth/RequireAdmin'
 import { RequireAuth } from './auth/RequireAuth'
 import MainLayout from './layouts/MainLayout'
 import AdminReportsPage from './pages/AdminReportsPage'
+import AdminUserPage from './pages/AdminUserPage'
+import AdminUsersPage from './pages/AdminUsersPage'
 import AssetDetailPage from './pages/AssetDetailPage'
 import AuthPage from './pages/AuthPage'
 import CatalogPage from './pages/CatalogPage'
@@ -40,6 +42,8 @@ export default function App() {
                 <Route path="admin" element={<Navigate to="/admin/reports" replace />} />
                 <Route path="admin/reports" element={<AdminReportsPage />} />
                 <Route path="admin/reports/:id" element={<ReportDetailPage />} />
+                <Route path="admin/users" element={<AdminUsersPage />} />
+                <Route path="admin/users/:id" element={<AdminUserPage />} />
                 <Route path="admin/*" element={<NotFoundPage />} />
               </Route>
             </Route>
