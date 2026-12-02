@@ -365,6 +365,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .collection-main strong { font-size: 15px; overflow-wrap: anywhere; }
 .collection-description { margin: 4px 0 0; color: #777; font-size: 13px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .collection-count { flex: none; color: #777; font-size: 12px; white-space: nowrap; }
+.collection-name { color: inherit; }
+.collection-name:hover { color: #3355e0; }
 .collection-form { margin: 0 0 20px; }
+.collection-detail-description { max-width: 720px; margin: -8px 0 20px; color: #555; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.collection-button { width: 100%; min-height: 42px; margin-top: 10px; gap: 8px; }
+.collection-button svg { flex: none; }
+.collection-note { margin: 8px 0 0; color: #333; font-size: 12px; line-height: 1.5; }
+.collection-note a { color: #3355e0; font-weight: 700; }
+.collection-dialog { width: min(100%, 440px); padding: 22px 22px 18px; }
+.collection-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.collection-dialog h2 { margin: 0; font: 700 18px/1.3 inherit; letter-spacing: -.02em; }
+.collection-dialog p.collection-dialog-asset { margin: 6px 0 0; color: #777; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.dialog-close { width: 32px; height: 32px; margin: -4px -6px 0 0; display: grid; place-items: center; flex: none; border: 0; border-radius: 6px; color: #444; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; }
+.dialog-close:hover { background: #f3f3f3; }
+.dialog-close:disabled { cursor: default; }
+.collection-dialog form { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.collection-dialog label { display: flex; flex-direction: column; gap: 6px; color: #222; font-size: 13px; font-weight: 700; }
+.collection-dialog select { width: 100%; height: 42px; padding: 0 36px 0 12px; border: 1px solid #e4e4e4; border-radius: 8px; color: #111; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23666' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; appearance: none; font-size: 14px; font-weight: 400; }
+.collection-dialog select:focus { border-color: #3355e0; outline: none; }
+.collection-dialog select:disabled { color: #888; }
+.collection-dialog .error-box { margin-top: 16px; }
+.collection-dialog .dialog-actions .button { min-width: 72px; border-radius: 999px; }
+.collection-dialog p.collection-empty { margin: 16px 0 0; color: #555; font-size: 13px; line-height: 1.5; }
+.collection-empty a { color: #3355e0; font-weight: 700; }
 .collection-form h2 { margin: 0; font-size: 18px; }
 .collection-form-actions { gap: 10px; }
