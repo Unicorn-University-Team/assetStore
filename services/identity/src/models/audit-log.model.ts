@@ -29,7 +29,8 @@ export const AuditLogModel = {
       });
     } catch (error) {
       console.error('Writing to the audit log failed', error);
-      throw new HttpError(500, 'Writing to the audit log failed.');
+      // AM user/delete auditLogCreateFailed (the only action of this service).
+      throw new HttpError(500, 'Writing to the audit log failed; the account was not deleted.');
     }
   },
 };

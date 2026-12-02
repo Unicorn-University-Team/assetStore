@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { HttpError } from "@assetstore/shared";
 import type { Status } from "../generated/prisma/client";
+import { ContentClient } from "../clients/content.client";
 import { UserModel } from "../models/user.model";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,7 +41,7 @@ function readInteger(field: string, value: unknown, min: number, max: number | n
   return number;
 }
 
-// Admin only (routes/user.routes.ts). US-8: the list of suspended users and the profile of one user.
+// Admin only (routes/user.routes.ts). US-8: the list of suspended users, the profile of one user and deleting a user.
 export const UserController = {
   // GET /api/users?status=&pageIndex=&pageSize= (AM user/list)
   async list(req: Request, res: Response) {
@@ -56,5 +57,23 @@ export const UserController = {
     const user = UUID.test(req.params.id) ? await UserModel.findAccount(req.params.id.toLowerCase()) : null;
     if (!user) throw new HttpError(404, "User account not found");
     res.json(toAccountView(user));
+  },
+
+  // DELETE /api/users/:id -> 204 (AM user/delete). The content in catalog and community is deleted first and the
+  // account last: if the content cannot be deleted, the account stays suspended and the admin can try again
+  // (BM US-8 A3). The account and the userDeleted audit entry are deleted/written in one transaction.
+  async remove(req: Request<{ id: string }>, res: Response) {
+    const id = req.params.id.toLowerCase();
+    const user = UUID.test(id) ? await UserModel.findAccount(id) : null;
+    if (!user) throw new HttpError(404, "User account does not exist.");
+    if (user.role === "ADMIN") throw new HttpError(403, "An admin account cannot be deleted.");
+    if (user.status !== "SUSPENDED") throw new HttpError(409, "Only a suspended account can be deleted.");
+
+    await ContentClient.deleteUserContent(id);
+    if (!(await UserModel.delete(id, res.locals.userId))) {
+      // Reactivated or deleted by another admin while the content was being deleted.
+      throw new HttpError(409, "Only a suspended account can be deleted.");
+    }
+    res.status(204).end();
   },
 };
