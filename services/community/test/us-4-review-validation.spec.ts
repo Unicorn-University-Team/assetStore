@@ -33,7 +33,7 @@ vi.mock('../src/clients/identity.client', () => ({
   },
 }));
 vi.mock('../src/db/prisma', async () => {
-  const { Prisma } = await import('../src/generated/prisma/client');
+  const { Prisma } = await import('../src/generated/prisma/client.js');
   return {
     prisma: {
       review: {
