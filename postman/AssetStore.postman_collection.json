@@ -35,6 +35,10 @@
     {
       "key": "userId",
       "value": ""
+    },
+    {
+      "key": "deleteUserId",
+      "value": ""
     }
   ],
   "item": [
@@ -367,6 +371,25 @@
                 "api",
                 "users",
                 "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete (suspended user)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "AM user/delete (US-8): admins only. Deletes a suspended account with its assets, reviews, collections and open reports; 204. Admin 403, active account 409, unknown 404. Set deleteUserId to the id of a suspended user (List suspended).",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{deleteUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{deleteUserId}}"
               ]
             }
           }

@@ -2,6 +2,7 @@ import { HttpError } from '@assetstore/shared';
 import type { Request, Response } from 'express';
 import { AssetContentModel } from '../models/asset-content.model';
 import { ReviewModel } from '../models/review.model';
+import { UserContentModel } from '../models/user-content.model';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_IDS = 100;
@@ -29,5 +30,20 @@ export const InternalController = {
     if (!UUID.test(assetId)) throw new HttpError(400, '"assetId" must be a UUID');
 
     res.json(await AssetContentModel.deleteByAsset(assetId));
+  },
+
+  // DELETE /internal/users/:userId { assetIds } -> { reviews, collections, reports, assets } (how many rows changed).
+  // Identity calls it when an admin deletes a suspended account (US-8, AM user/delete step 6), after catalog deleted
+  // the user's assets; assetIds are the ids catalog returned. A user with nothing here is fine.
+  async deleteUserContent(req: Request<{ userId: string }>, res: Response) {
+    const userId = req.params.userId.toLowerCase();
+    if (!UUID.test(userId)) throw new HttpError(400, '"userId" must be a UUID');
+    const raw: unknown = req.body?.assetIds ?? [];
+    if (!Array.isArray(raw) || raw.some((id) => typeof id !== 'string' || !UUID.test(id))) {
+      throw new HttpError(400, '"assetIds" must be an array of UUIDs');
+    }
+    const assetIds = [...new Set(raw.map((id: string) => id.toLowerCase()))];
+
+    res.json(await UserContentModel.deleteByUser(userId, assetIds));
   },
 };

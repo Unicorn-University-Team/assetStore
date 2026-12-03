@@ -74,6 +74,9 @@ services:
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
       INTERNAL_KEY: ${INTERNAL_KEY:-}
+      # Deleting a user (US-8) deletes the user's assets in catalog and reviews, collections and reports in community.
+      CATALOG_URL: http://catalog:3000
+      COMMUNITY_URL: http://community:3000
 
   catalog:
     <<: *service

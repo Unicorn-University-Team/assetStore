@@ -7,3 +7,4 @@ export const internalRoutes = Router();
 
 internalRoutes.get('/reviews/summaries', InternalController.ratingSummaries);
 internalRoutes.delete('/assets/:assetId', InternalController.deleteAssetContent);
+internalRoutes.delete('/users/:userId', InternalController.deleteUserContent);
