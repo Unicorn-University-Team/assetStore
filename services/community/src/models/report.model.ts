@@ -61,6 +61,22 @@ export const ReportModel = {
     return prisma.report.findUnique({ where: { id } });
   },
 
+  // US-6: the admin accepts an open report. The change and its audit log entry are one transaction (README, Audit log,
+  // rule 1). null = no such report; a report decided in the meantime is a 409.
+  accept(id: string, adminId: string): Promise<Report | null> {
+    return prisma.$transaction(async (tx) => {
+      const { count } = await tx.report.updateMany({
+        where: { id, status: 'open' },
+        data: { status: 'resolved', decidedById: adminId, decidedAt: new Date() },
+      });
+      const report = await tx.report.findUnique({ where: { id } });
+      if (!report) return null;
+      if (count === 0) throw new HttpError(409, `The report is already ${report.status}`);
+      await AuditLogModel.create(tx, { action: 'reportResolved', objectType: 'report', objectId: id, actorId: adminId });
+      return report;
+    });
+  },
+
   // US-7: the admin denies an open report. The change and its audit log entry are one transaction
   // (README, Audit log, rule 1). null = no such report.
   reject(id: string, adminId: string): Promise<Report | null> {

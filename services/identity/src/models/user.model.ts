@@ -1,4 +1,5 @@
 import { prisma } from "../db/prisma";
+import { AuditLogModel } from "./audit-log.model";
 import type { Status } from "../generated/prisma/client";
 
 // AM userAccount limit maxConfirmedViolations: the account is suspended at this count.
@@ -135,6 +136,18 @@ export const UserModel = {
       if (updated.status === "SUSPENDED" && updated.confirmedViolations < MAX_CONFIRMED_VIOLATIONS) {
         await tx.user.update({ where: { id }, data: { status: "ACTIVE", suspendedAt: null } });
       }
+      return true;
+    });
+  },
+
+  // AM user/delete step 5 (US-8): deletes the account and writes userDeleted (ids only) in one transaction; sessions
+  // and violations go with the account (onDelete: Cascade). Only a suspended user account is deleted, checked again
+  // here, so an account reactivated or deleted meanwhile is left alone: false = nothing was deleted.
+  async delete(id: string, adminId: string): Promise<boolean> {
+    return prisma.$transaction(async (tx) => {
+      const { count } = await tx.user.deleteMany({ where: { id, role: "USER", status: "SUSPENDED" } });
+      if (count === 0) return false;
+      await AuditLogModel.create(tx, { action: "userDeleted", objectType: "user", objectId: id, actorId: adminId });
       return true;
     });
   },

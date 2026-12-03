@@ -1,11 +1,7 @@
 import { Link } from 'react-router-dom'
-import type { Asset } from '../api/assets'
+import { assetTypeLabel, type Asset } from '../api/assets'
 import AssetTypeIcon from './AssetTypeIcon'
 import LiveCount from './LiveCount'
-
-const TYPE_LABELS: Record<string, string> = {
-  '2d': '2D', '3d': '3D', map: 'Map', sound: 'Sound', environment: 'Environment',
-}
 
 function Rating({ average, count }: { average: number | null; count: number }) {
   if (average == null) return <span className="asset-card-rating">No reviews yet</span>
@@ -28,7 +24,7 @@ export default function AssetCard({ asset, author }: { asset: Asset; author?: st
         {asset.previewUrl && <img className="cover-preview" src={asset.previewUrl} alt="" />}
       </span>
       <span className="asset-card-body">
-        <span className="asset-card-type"><AssetTypeIcon type={asset.type} />{TYPE_LABELS[asset.type] ?? asset.type}</span>
+        <span className="asset-card-type"><AssetTypeIcon type={asset.type} />{assetTypeLabel(asset.type)}</span>
         <strong className="asset-card-title">{asset.name}</strong>
         <Rating average={asset.averageRating} count={asset.reviewCount} />
         <span className="asset-card-foot">

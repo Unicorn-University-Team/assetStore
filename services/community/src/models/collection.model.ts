@@ -1,5 +1,6 @@
+import { HttpError } from '@assetstore/shared';
 import { prisma } from '../db/prisma';
-import type { Collection } from '../generated/prisma/client';
+import { Prisma, type Collection } from '../generated/prisma/client';
 
 export type { Collection };
 
@@ -28,5 +29,29 @@ export const CollectionModel = {
     return prisma.collectionAsset.count({
       where: {collectionId}
     })
-  }
+  },
+
+  findById(id: string) {
+    return prisma.collection.findUnique({ where: { id } });
+  },
+
+  // Ids of all the assets of a collection, in the order they were added.
+  listAssetIds(collectionId: string): Promise<string[]> {
+    return prisma.collectionAsset
+      .findMany({ where: { collectionId }, orderBy: [{ addedAt: 'asc' }, { assetId: 'asc' }], select: { assetId: true } })
+      .then((rows) => rows.map((row) => row.assetId));
+  },
+
+  // AM collectionAsset DAO create (US-11). The asset can be in a collection only once: the primary key
+  // (collectionId, assetId) refuses a second link, also when two requests come at the same time.
+  async addAsset(collectionId: string, assetId: string): Promise<void> {
+    try {
+      await prisma.collectionAsset.create({ data: { collectionId, assetId } });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new HttpError(409, 'The asset is already in the collection');
+      }
+      throw error;
+    }
+  },
 };

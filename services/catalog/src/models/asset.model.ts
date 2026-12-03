@@ -86,6 +86,22 @@ export const AssetModel = {
     return result._sum.fileSize ?? 0;
   },
 
+  // US-8: ids of all assets of a user, so that community can delete their content before catalog deletes them.
+  async findIdsByOwner(ownerId: string): Promise<string[]> {
+    const assets = await prisma.asset.findMany({ where: { ownerId }, select: { id: true } });
+    return assets.map((asset) => asset.id);
+  },
+
+  // US-8, AM asset DAO deleteByOwner: deletes all assets of a deleted account (their tags go with them) and returns
+  // what is needed to remove their files. No audit log entry: content deleted for user/delete is not logged (AM).
+  deleteByOwner(ownerId: string): Promise<Pick<Asset, 'id' | 'fileKey' | 'previewKey'>[]> {
+    return prisma.$transaction(async (tx) => {
+      const assets = await tx.asset.findMany({ where: { ownerId }, select: { id: true, fileKey: true, previewKey: true } });
+      await tx.asset.deleteMany({ where: { id: { in: assets.map((asset) => asset.id) } } });
+      return assets;
+    });
+  },
+
   // Name and owner only, for other services (GET /internal/assets).
   findSummaries(ids: string[]) {
     return prisma.asset.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, ownerId: true, type: true } });

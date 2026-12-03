@@ -388,6 +388,7 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 | `POST` | `/api/assets/:id/reports` | přihlášený | US-5: `{ reason }` → **201** report; zablokovaný uživatel (`SUSPENDED`) → **403** |
 | `GET` | `/api/reports?status=&assetOwnerId=&pageIndex=&pageSize=` | admin | seznam od nejnovějších; `status` `open` (výchozí), `resolved`, `rejected` nebo `all`; `assetOwnerId` (nepovinné, UUID) = jen reporty na assety tohoto vlastníka; stránky jako u assetů: `{ itemList, pageInfo }` |
 | `GET` | `/api/reports/:id` | admin | jeden report |
+| `POST` | `/api/reports/:id/accept` | admin | US-6 (AM `report/accept`): přijetí, `open` → `resolved`, vlastníkovi assetu přibude potvrzené porušení (identity `user/addViolation`, při pátém se zablokuje), zapíše `reportResolved` do audit logu. Odpověď = report + `assetOwnerStatus`, `assetOwnerConfirmedViolations`. Rozhodnutý report **409**, identity neodpoví **503** (report zůstane `open`); když se nepovede uložit report, porušení se vezme zpět (`user/removeViolation`). Asset ani vlastník se nemažou, to je další krok admina |
 | `POST` | `/api/reports/:id/deny` | admin | US-7 (AM `report/deny`): zamítnutí, `open` → `rejected`, zapíše `reportRejected` do audit logu |
 
 - **Důvody** (`reason`, podle AM): `inappropriateContent`, `copyright`, `spam`, `brokenFile`, `other`. `comment` je
@@ -434,6 +435,7 @@ vidí jen on.
 |---|---|---|---|
 | `POST` | `/api/collections` | přihlášený | COL-1: `{ name, description? }` → **201** kolekce |
 | `GET` | `/api/collections` | přihlášený | vlastní kolekce od nejnovějších: `{ itemList }` |
+| `POST` | `/api/collections/:id/assets` | vlastník kolekce | US-11: `{ assetId }` → **201** kolekce s `assetList: [{ id, name, type }]`; cizí kolekce **403** (i pro admina), neexistující kolekce nebo asset **404**, asset už v kolekci **409**, nejvýš 1000 assetů v kolekci (**409**) |
 
 - `name` je povinný, 1–100 znaků, `description` nepovinný, nejvýš 2000 znaků (obojí se ořízne), jinak **400**.
   Bez přihlášení **401**.
@@ -452,6 +454,7 @@ Registraci a přihlášení dělá služba identity:
 | `POST` | `/api/auth/logout` | zruší session a smaže obě cookies |
 | `GET` | `/api/users?status=&pageIndex=&pageSize=` | jen admin (AM `user/list`, US-8): stránka účtů, `status` = `active` nebo `suspended` (zablokovaní uživatelé, nejnovější zablokování první), jinak **400**: `{ itemList: [{ id, username, email, role, status, confirmedViolations, suspendedAt, createdAt }], pageInfo }`; bez přihlášení **401**, uživatel **403** |
 | `GET` | `/api/users/:id` | jen admin (AM `user/get`): jeden účet se stejnými poli, neznámé id **404**; historii porušení vrací `GET /api/reports?status=resolved&assetOwnerId=` |
+| `DELETE` | `/api/users/:id` | jen admin (AM `user/delete`, US-8): smaže **zablokovaný** účet i s jeho obsahem → **204**. Nejdřív community smaže jeho recenze, kolekce a jeho reporty `open` a k jeho assetům recenze, položky kolekcí a reporty `open`/`rejected` (`resolved` zůstanou s `assetId: null`), pak catalog jeho assety se soubory v S3, nakonec identity účet (i sessions) a do audit logu zapíše `userDeleted` (id účtu a admina) v jedné transakci. Neznámé id **404**, admin **403**, aktivní účet **409**; když catalog nebo community selže, **503/502** a účet zůstane zablokovaný — smazání jde zopakovat |
 
 **Porušení pravidel (US-6, AM `user/addViolation`):** každý přijatý report vlastníkovi assetu přidá jedno potvrzené
 porušení (`confirmedViolations`). Report se počítá jen jednou: tabulka `user_violation` má klíč `report_id`. U pátého
@@ -539,6 +542,9 @@ community ──GET /internal/assets/:id/exists──▶ catalog ──▶ datab
 | catalog | `GET /internal/assets?ids=<id>,<id>` (nejvýš 100) | `{ "itemList": [{ "id", "name", "ownerId" }] }`, smazané assety chybí | community (reporty) |
 | community | `GET /internal/reviews/summaries?ids=<id>,<id>` (nejvýš 100) | `{ "itemList": [{ "assetId", "averageRating", "reviewCount" }] }`, assety bez recenzí chybí | catalog (hodnocení assetů) |
 | community | `DELETE /internal/assets/:assetId` | `{ "reviews", "collectionLinks", "reports", "keptReports" }` (počty): smaže recenze, položky kolekcí a reporty `open` a `rejected` assetu; reporty `resolved` zůstanou jako historie s `assetId: null` | catalog (smazání assetu, US-3) |
+| catalog | `GET /internal/users/:userId/assets` | `{ "assetIds": [...] }` všech assetů uživatele | identity (smazání uživatele, US-8) |
+| community | `DELETE /internal/users/:userId` `{ assetIds }` | `{ "reviews", "collections", "reports", "assets": { ... } }` (počty): smaže recenze, kolekce a reporty `open` uživatele a obsah zadaných assetů jako `DELETE /internal/assets/:assetId` | identity (smazání uživatele, US-8) |
+| catalog | `DELETE /internal/users/:userId/assets` | `{ "assetIds": [...] }`: smaže assety uživatele (bez audit logu), pak jejich soubory a náhledy v S3 (chyba S3 jen do logu) | identity (smazání uživatele, US-8) |
 
 ### Nová interní cesta
 

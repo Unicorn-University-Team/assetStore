@@ -15,4 +15,7 @@ export const env = {
   cookieSecure: nodeEnv === 'production',
   // Shared secret that other services send in X-Internal-Key on /internal routes. Empty = not checked.
   internalKey: process.env.INTERNAL_KEY ?? '',
+  // US-8 user/delete asks catalog and community to delete the content of the user.
+  catalogUrl: process.env.CATALOG_URL ?? 'http://localhost:3002',
+  communityUrl: process.env.COMMUNITY_URL ?? 'http://localhost:3003',
 };

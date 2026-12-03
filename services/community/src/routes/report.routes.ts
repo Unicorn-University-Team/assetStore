@@ -14,4 +14,5 @@ export const reportRoutes = Router();
 reportRoutes.use(requireAuth(loadPublicKey), requireRole('ADMIN'));
 reportRoutes.get('/', ReportController.list);
 reportRoutes.get('/:id', ReportController.getById);
+reportRoutes.post('/:id/accept', ReportController.accept);
 reportRoutes.post('/:id/deny', ReportController.reject);
