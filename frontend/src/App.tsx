@@ -15,6 +15,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import ReportDetailPage from './pages/ReportDetailPage'
 import MyCollectionsPage from './pages/MyCollectionsPage'
 import CollectionDetailPage from './pages/CollectionDetailPage'
+import AdminUserDetailPage from './pages/AdminUserDetailPage'
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
                 <Route path="admin" element={<Navigate to="/admin/reports" replace />} />
                 <Route path="admin/reports" element={<AdminReportsPage />} />
                 <Route path="admin/reports/:id" element={<ReportDetailPage />} />
+                <Route path="admin/users/:id" element={<AdminUserDetailPage />} />
                 <Route path="admin/*" element={<NotFoundPage />} />
               </Route>
             </Route>
