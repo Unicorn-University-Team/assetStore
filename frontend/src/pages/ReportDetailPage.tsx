@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, describeFailure } from '../api/client'
-import { denyReport, getReport, reasonLabel, type Report } from '../api/reports'
+import { acceptReport, denyReport, getReport, reasonLabel, type Report } from '../api/reports'
 import ConfirmDialog from '../components/ConfirmDialog'
 import InlineError from '../components/InlineError'
 import StatusMessage from '../components/StatusMessage'
@@ -16,7 +16,8 @@ export default function ReportDetailPage() {
   // The answer remembers its id, like the asset detail page.
   const [loaded, setLoaded] = useState<{ id: string; report: Report | null; error: string; status: number } | null>(null)
   const [retryKey, setRetryKey] = useState(0)
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState<'accept' | 'deny' | null>(null)
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
 
@@ -38,7 +39,7 @@ export default function ReportDetailPage() {
   const missing = current?.status === 404
   usePageTitle(report ? `Report: ${report.assetName ?? 'deleted asset'}` : missing ? 'Report not found' : error ? 'Could not load report' : 'Report')
 
-  const cancelDeny = useCallback(() => setConfirming(false), [])
+  const cancelConfirm = useCallback(() => setConfirming(null), [])
 
   async function deny() {
     if (busy) return
@@ -49,9 +50,35 @@ export default function ReportDetailPage() {
       // Back to the open reports, where this one is no longer listed.
       navigate('/admin/reports', { state: { notice: 'Report denied. It is now in the rejected reports.' } })
     } catch (cause) {
-      setConfirming(false)
+      setConfirming(null)
       setActionError(cause instanceof Error ? cause.message : 'The report could not be denied.')
       // Somebody else decided it in the meantime: show its current state.
+      if (cause instanceof ApiError && cause.status === 409) {
+        getReport(id).then((fresh) => setLoaded({ id, report: fresh, error: '', status: 0 })).catch(() => undefined)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function accept() {
+    if (busy || !report) return
+    setBusy(true)
+    setActionError('')
+    try {
+      const accepted = await acceptReport(id)
+      setConfirming(null)
+      // The answer has no user names, so they are kept from the report that is already loaded.
+      setLoaded({ id, report: { ...report, ...accepted }, error: '', status: 0 })
+      setNotice(
+        accepted.assetOwnerStatus === 'SUSPENDED'
+          ? `Report accepted. The owner has ${accepted.assetOwnerConfirmedViolations} confirmed violations and is now suspended.`
+          : `Report accepted. The owner has ${accepted.assetOwnerConfirmedViolations} confirmed violations.`
+      )
+    } catch (cause) {
+      setConfirming(null)
+      setActionError(cause instanceof Error ? cause.message : 'The report could not be accepted.')
+      // Somepony else decided it in the meantime: show its current state.
       if (cause instanceof ApiError && cause.status === 409) {
         getReport(id).then((fresh) => setLoaded({ id, report: fresh, error: '', status: 0 })).catch(() => undefined)
       }
@@ -65,7 +92,14 @@ export default function ReportDetailPage() {
     setRetryKey((value) => value + 1)
   }
 
-  const breadcrumbs = <div className="breadcrumbs"><Link to="/admin/reports">Reports</Link><span>/</span><span>Report</span></div>
+  const breadcrumbs = (
+    <div className="breadcrumbs">
+      <Link to="/admin/reports">Reports</Link>
+      <span>/</span>
+      <span>Report</span>
+    </div>
+  )
+
   if (error) {
     return (
       <main className="content-width page-state">
@@ -83,7 +117,14 @@ export default function ReportDetailPage() {
       </main>
     )
   }
-  if (!report) return <main className="content-width page-state"><StatusMessage kind="loading" title="Loading report" /></main>
+
+  if (!report) {
+    return (
+      <main className="content-width page-state">
+        <StatusMessage kind="loading" title="Loading report" />
+      </main>
+    )
+  }
 
   return (
     <main className="content-width admin-page">
@@ -96,17 +137,34 @@ export default function ReportDetailPage() {
         <ReportStatusBadge status={report.status} />
       </div>
       {actionError && <InlineError message={actionError} />}
+      {notice && <p className="admin-notice" role="status">{notice}</p>}
       <dl className="report-facts">
         <div>
           <dt>Asset</dt>
-          <dd>{report.assetId && report.assetName
-            ? <Link to={`/assets/${encodeURIComponent(report.assetId)}`}>{report.assetName}</Link>
-            : `${report.assetName ? `${report.assetName}, d` : 'D'}eleted from the catalogue`}</dd>
+          <dd>
+            {report.assetId && report.assetName ? (
+              <Link to={`/assets/${encodeURIComponent(report.assetId)}`}>{report.assetName}</Link>
+            ) : (
+              `${report.assetName ? `${report.assetName}, d` : 'D'}eleted from the catalogue`
+            )}
+          </dd>
         </div>
-        <div><dt>Owner</dt><dd>{report.assetOwnerName ?? 'Unknown'}</dd></div>
-        <div><dt>Reported by</dt><dd>{report.authorName ?? 'Unknown'}</dd></div>
-        <div><dt>Reason</dt><dd>{reasonLabel(report.reason)}</dd></div>
-        <div><dt>Reported on</dt><dd>{formatDateTime(report.createdAt)}</dd></div>
+        <div>
+          <dt>Owner</dt>
+          <dd>{report.assetOwnerName ?? 'Unknown'}</dd>
+        </div>
+        <div>
+          <dt>Reported by</dt>
+          <dd>{report.authorName ?? 'Unknown'}</dd>
+        </div>
+        <div>
+          <dt>Reason</dt>
+          <dd>{reasonLabel(report.reason)}</dd>
+        </div>
+        <div>
+          <dt>Reported on</dt>
+          <dd>{formatDateTime(report.createdAt)}</dd>
+        </div>
         {report.status !== 'open' && (
           <div>
             <dt>{report.status === 'rejected' ? 'Denied' : 'Resolved'}</dt>
@@ -117,17 +175,35 @@ export default function ReportDetailPage() {
       <div className="report-actions">
         <Link className="button button-secondary" to="/admin/reports">Back to the reports</Link>
         {report.status === 'open' && (
-          <button type="button" className="button button-primary" onClick={() => setConfirming(true)} disabled={busy}>Deny report</button>
+          <>
+            <button type="button" className="button button-primary" onClick={() => setConfirming('accept')} disabled={busy}>
+              Accept report
+            </button>
+            <button type="button" className="button button-secondary" onClick={() => setConfirming('deny')} disabled={busy}>
+              Deny report
+            </button>
+          </>
         )}
       </div>
-      {confirming && (
+      {confirming === 'accept' && (
+        <ConfirmDialog
+          title="Accept this report?"
+          message="The report will be marked as resolved and the owner gets one confirmed violation. At five violations the owner account is suspended. This cannot be undone."
+          confirmLabel={busy ? 'Accepting…' : 'Accept report'}
+          cancelLabel="Keep it open"
+          busy={busy}
+          onCancel={cancelConfirm}
+          onConfirm={() => { void accept() }}
+        />
+      )}
+      {confirming === 'deny' && (
         <ConfirmDialog
           title="Deny this report?"
           message="The report will be marked as rejected and leave the open reports. The asset stays in the catalogue."
           confirmLabel={busy ? 'Denying…' : 'Deny report'}
           cancelLabel="Keep it open"
           busy={busy}
-          onCancel={cancelDeny}
+          onCancel={cancelConfirm}
           onConfirm={() => { void deny() }}
         />
       )}
