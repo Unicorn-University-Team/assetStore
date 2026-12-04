@@ -69,3 +69,14 @@ export function getReport(id: string, signal?: AbortSignal): Promise<Report> {
 export function denyReport(id: string): Promise<Report> {
   return apiPost<Report>(`/reports/${encodeURIComponent(id)}/deny`)
 }
+
+// AM report/accept: POST /api/reports/{id}/accept, status resolved. The answer also tells what happened to the owner:
+// one more confirmed violation, and the account is suspended at the fifth.
+export type AcceptedReport = Report & {
+  assetOwnerStatus: 'ACTIVE' | 'SUSPENDED'
+  assetOwnerConfirmedViolations: number
+}
+
+export function acceptReport(id: string): Promise<AcceptedReport> {
+  return apiPost<AcceptedReport>(`/reports/${encodeURIComponent(id)}/accept`)
+}
