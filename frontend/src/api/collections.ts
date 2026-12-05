@@ -44,3 +44,8 @@ export async function getCollection(id: string, page = 1, signal?: AbortSignal):
     total: collection.pageInfo.total,
   }
 }
+
+// US-11: the owner adds a published asset to one of their collections.
+export function addAssetToCollection(collectionId: string, assetId: string): Promise<void> {
+  return apiPost(`/collections/${encodeURIComponent(collectionId)}/assets`, { assetId }).then(() => undefined)
+}
