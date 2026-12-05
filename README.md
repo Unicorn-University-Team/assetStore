@@ -37,17 +37,37 @@ services/                         backend: tři mikroslužby (npm workspaces)
         ├── config/env.ts         nastavení z proměnných prostředí
         ├── db/prisma.ts          připojení k vlastní databázi
         ├── models/ controllers/ views/ routes/   MVC: data, logika, odpovědi, URL
+        ├── auth/jwt.ts           ověření access tokenu (identity navíc podepisuje a vydává refresh tokeny)
+        ├── clients/              volání jiných služeb přes /internal
         └── generated/prisma/     vygenerovaný klient Prismy (není v gitu)
-packages/shared/                  kód společný pro všechny služby (HttpError, obsluha chyb…)
+    ├── test/                     testy (Vitest *.spec.ts, v catalogu i node:test *.test.ts)
+packages/shared/                  kód společný pro všechny služby (HttpError, requireAuth, requireRole, callService…)
 frontend/
 └── src/
-    ├── api/client.ts             fetch na /api
-    ├── api/assets.ts             assety: seznam, nahrání, smazání, odkaz ke stažení
-    └── components/               komponenty (karta assetu, vyhledávání, dialogy…)
+    ├── api/                      volání /api: client.ts, assets, auth, tags, reviews, reports, collections
+    ├── auth/                     přihlášený uživatel (AuthProvider), ochrana stránek RequireAuth, RequireAdmin
+    ├── pages/                    stránky: katalog, detail assetu, Moje assety, Moje kolekce, admin reporty…
+    ├── layouts/MainLayout.tsx    společné rozvržení stránky
+    └── components/               komponenty (karta assetu, náhled, recenze, tagy, dialogy…)
 deploy/                           Caddy (API gateway), skripty pro server a AWS, vytvoření databází
+docs/asset-preview/               specifikace a plán náhledů assetů (3D prohlížeč, zvuk)
+postman/                          kolekce a prostředí pro Postman
+.github/workflows/ci.yml          CI a automatické nasazení
 docker-compose.yml                celý stack: PostgreSQL, tři služby, Caddy s frontendem
 package.json                      kořen npm workspaces pro backend (frontend má vlastní)
+vitest.config.mts                 společné nastavení Vitestu pro testy služeb
 ```
+
+### Stránky frontendu
+
+| Cesta | Stránka | Kdo |
+|---|---|---|
+| `/` | katalog: hledání, filtr podle tagů | kdokoli |
+| `/assets/:id` | detail assetu: náhled, stažení, recenze, nahlášení | kdokoli |
+| `/login`, `/register` | přihlášení, registrace | kdokoli |
+| `/my/assets`, `/my/assets/new`, `/my/assets/:id/edit` | moje assety, publikace, úprava | přihlášený |
+| `/my/collections`, `/my/collections/:id` | moje kolekce a detail kolekce | přihlášený |
+| `/admin/reports`, `/admin/reports/:id` | moderace reportů | admin |
 
 ## Architektura: mikroslužby
 
@@ -55,9 +75,9 @@ Backend jsou tři samostatné služby. Každá má **vlastní databázi** a do c
 
 | Služba | Data | Požadavky (spec) | Veřejné cesty | Lokální port |
 |---|---|---|---|---|
-| **identity** | uživatelé, refresh tokeny | AUTH-1…3, ADM-1, ADM-2 | `/api/auth/*`, `/api/users/*` | 3001 |
+| **identity** | uživatelé, session, porušení pravidel | AUTH-1…3, ADM-1, ADM-2 | `/api/auth/*`, `/api/users/*` | 3001 |
 | **catalog** | assety, tagy, soubory v S3 | AST-1…7, TAG-1…2 | `/api/assets/*`, `/api/tags/*` | 3002 |
-| **community** | recenze, kolekce, reporty | REV-1…3, COL-1…2, REP-1…3 | `/api/assets/:id/reviews`, `/api/assets/:id/reports`, `/api/reviews/*`, `/api/collections/*` (včetně `GET /api/collections/:id`), `/api/reports/*` | 3003 |
+| **community** | recenze, kolekce, reporty | REV-1…3, COL-1…2, REP-1…3 | `/api/assets/:id/reviews`, `/api/assets/:id/reports`, `/api/collections/*`, `/api/reports/*` (`/api/reviews/*` má v gateway rezervováno, endpointy zatím nemá) | 3003 |
 
 ```
 prohlížeč ──▶ Caddy (API gateway, HTTPS)
@@ -75,8 +95,8 @@ prohlížeč ──▶ Caddy (API gateway, HTTPS)
   v `docker-compose.yml`. Mezi službami nejsou cizí klíče: `ownerId`, `userId`, `assetId` jsou jen UUID.
 - **Zdraví služeb:** každá služba má `GET /health` (kontroluje svou databázi, catalog i S3). Zvenku je to
   `/api/health/identity`, `/api/health/catalog`, `/api/health/community`.
-- **Přihlášení (přijde v PR identity):** krátký JWT a refresh token v httpOnly cookie. Token podepisuje identity,
-  ostatní služby ho ověřují samy veřejným klíčem.
+- **Přihlášení:** krátký JWT a refresh token v httpOnly cookie. Token podepisuje identity, catalog a community ho
+  ověřují samy veřejným klíčem (`requireAuth`, `requireRole` z `@assetstore/shared`). Podrobně v [Přihlášení](#přihlášení).
 - **Komunikace mezi službami:** přímé HTTP volání uvnitř sítě Dockeru na `/internal/...`, které Caddy ven
   nepouští, chráněné klíčem `INTERNAL_KEY`. Podrobně v [Komunikace mezi službami](#komunikace-mezi-službami).
 - **Společný kód** je v `packages/shared` (`import { HttpError } from '@assetstore/shared'`). Po změně:
@@ -100,12 +120,16 @@ Nová cesta pod `/api` = přidat ji do `deploy/Caddyfile` i do `frontend/vite.co
 | **busboy** | čtení `multipart/form-data`, tedy formuláře se souborem, bez ukládání na disk |
 | **dotenv** | načte `services/<služba>/.env` do `process.env` |
 | **tsx** | spouští TypeScript ve vývoji a restartuje server při změně (`npm run dev`) |
+| **jose**, **argon2**, **cookie-parser** | access token (JWT RS256), hashe hesel, čtení cookies |
+| **Vitest 5** | testy služeb (`*.spec.ts`), jedno nastavení `vitest.config.mts` v kořeni; tagy v catalogu testuje `node:test` |
 
 ### Frontend
 
 | Nástroj | K čemu ho máme |
 |---|---|
 | **React 19** | uživatelské rozhraní |
+| **React Router 7** | stránky a přechody mezi nimi (`frontend/src/App.tsx`) |
+| **model-viewer** (`@google/model-viewer`, three.js) | 3D prohlížeč na stránce assetu |
 | **Vite 8** | vývojový server a sestavení; ve vývoji posílá `/api` na správnou službu |
 | **TypeScript** | typy; přísné nastavení (viz PR #2) |
 | **oxlint** | linter; `npm run lint` |
@@ -156,7 +180,11 @@ V `services/catalog/.env` navíc:
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`: přístupový klíč k vývojovému bucketu, dá ho Yura.
   Klíč neposílat do skupinových chatů a nikdy necommitovat.
 - `JWT_PUBLIC_KEY`: stejná hodnota jako v `services/identity/.env`. Bez něj nahrávání, úpravy a mazání vrací **503**
-  (viz [Ochrana zápisu](#ochrana-zápisu)).
+  (viz [Ochrana zápisu](#ochrana-zápisu)). Stejný klíč patří i do `services/community/.env`, jinak psaní recenzí, kolekce
+  a reporty vrací **503**.
+
+Adresy ostatních služeb (`IDENTITY_URL`, `CATALOG_URL`, `COMMUNITY_URL`) mají v `.env.example` lokální výchozí
+hodnoty, `INTERNAL_KEY` může lokálně zůstat prázdný.
 
 Kontrola: `curl http://localhost:3002/health` vrátí `{"service":"catalog","status":"ok","database":"ok","storage":"ok"}`.
 Když je `storage` `error`, chybí nebo nesedí `S3_BUCKET` nebo AWS klíče.
@@ -174,6 +202,18 @@ Když služba běží na jiném portu, stačí do `frontend/.env.local` napsat t
 Celý stack jako na serveru: `docker compose up -d --build` → http://localhost.
 
 Soubory `.env` a `.env.local` do gitu nepatří, jsou v `.gitignore`.
+
+**4. Testy** (z kořene, databáze, Docker ani AWS nejsou potřeba: databáze a S3 jsou v testech nahrazené):
+
+```bash
+npm test                                  # testy všech služeb (stejně jako CI)
+npm test -w @assetstore/catalog           # jen jedna služba
+npm run test:us9 -w @assetstore/catalog   # jen jeden scénář (další: test:us2, community test:us10)
+```
+
+Testy jsou v `services/<služba>/test/` (podrobnosti v `test/README.md` dané služby). Test
+`TC-US10-13` je označený `it.fails`: hlídá známou chybu DEF-US10-01 (viz [Kolekce](#kolekce)) a po její opravě se
+`.fails` odstraní.
 
 ## Databáze a migrace
 
@@ -372,9 +412,11 @@ Nahrání a smazání potřebují přihlášení: `cookies.txt` vznikne při př
 - **Vývoj** používá IAM usera `assetstore-dev` s klíčem v `services/catalog/.env`. Smí jen do bucketu
   `assetstore-files-tym1-dev`, k souborům na webu se nedostane.
 
-### Co zatím chybí
+### Chybí nebo je v plánu
 
-- Tagy, recenze, kolekce.
+- Odebrání assetu z kolekce (US-11.1, `collection/removeAsset`); smazání celé kolekce se dělat nebude.
+- E-mail autorovi reportu a vlastníkovi assetu po přijetí nebo zamítnutí reportu. V kódu zatím žádné posílání e-mailů
+  není.
 
 ## Nahlášení assetů (reporty)
 
@@ -393,13 +435,14 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 
 - **Důvody** (`reason`, podle AM): `inappropriateContent`, `copyright`, `spam`, `brokenFile`, `other`. `comment` je
   nepovinný, nejvýš 500 znaků. Stejný seznam je ve frontendu (`frontend/src/api/reports.ts`) a jako CHECK v databázi.
-- **Stavy:** `open` → `resolved` (US-6, přijetí: zatím chybí) nebo `rejected` (US-7). Rozhodnutý report má
-  `decidedById` a `decidedAt`.
+- **Stavy:** `open` → `resolved` (US-6, přijetí) nebo `rejected` (US-7, zamítnutí). Rozhodnutý report má
+  `decidedById` a `decidedAt`. Přijetí asset nemaže: admin ho smaže zvlášť (`DELETE /api/assets/:id`), frontend
+  může oba kroky spojit do jednoho tlačítka.
 - **Pravidla:** vlastní asset nahlásit nejde (**403**), zablokovaný uživatel nahlásit nejde (**403**; stav se ověří
   v identity, když neodpoví → **503**), stejný uživatel má na jeden asset nejvýš jeden otevřený
   report (**409**; v databázi částečný unikátní index `report_one_open_per_author_asset`, platí i pro dva požadavky
-  najednou), neexistující asset → **404**. Rozhodnutý report znovu zamítnout nejde (**409**). Seznam, detail
-  a zamítnutí bez role admin → **403**, bez přihlášení **401**. Bez `JWT_PUBLIC_KEY` odpoví community **503**.
+  najednou), neexistující asset → **404**. Rozhodnutý report znovu přijmout ani zamítnout nejde (**409**). Seznam,
+  detail, přijetí a zamítnutí bez role admin → **403**, bez přihlášení **401**. Bez `JWT_PUBLIC_KEY` odpoví community **503**.
 - **Report v odpovědi** (`services/community/src/views/report.view.ts`): `id`, `assetId`, `assetName`, `assetOwnerId`,
   `assetOwnerName`, `authorId`, `authorName`, `reason`, `comment`, `status`, `createdAt`, `decidedById`,
   `decidedByName`, `decidedAt`. `assetName` a `assetOwnerId` jsou uložené v době nahlášení, takže zůstanou i po
@@ -435,11 +478,15 @@ vidí jen on.
 |---|---|---|---|
 | `POST` | `/api/collections` | přihlášený | COL-1: `{ name, description? }` → **201** kolekce |
 | `GET` | `/api/collections` | přihlášený | vlastní kolekce od nejnovějších: `{ itemList }` |
+| `GET` | `/api/collections/:id?pageIndex=&pageSize=` | vlastník kolekce | AM `collection/get`: kolekce + stránka jejích assetů `assetList: [{ id, name, type }]` a `pageInfo: { pageIndex, pageSize, total }` (`pageSize` 1–100, výchozí 20); neplatné id **400**, neexistující kolekce **404**, cizí kolekce **403**; assety mezitím smazané v catalogu v `assetList` chybí |
 | `POST` | `/api/collections/:id/assets` | vlastník kolekce | US-11: `{ assetId }` → **201** kolekce s `assetList: [{ id, name, type }]`; cizí kolekce **403** (i pro admina), neexistující kolekce nebo asset **404**, asset už v kolekci **409**, nejvýš 1000 assetů v kolekci (**409**) |
 
 - `name` je povinný, 1–100 znaků, `description` nepovinný, nejvýš 2000 znaků (obojí se ořízne), jinak **400**.
   Bez přihlášení **401**.
 - **Kolekce v odpovědi:** `id`, `ownerId`, `name`, `description`, `createdAt`.
+- **Známá chyba DEF-US10-01:** vytvoření kolekce (ani recenze) nekontroluje aktuální stav účtu, takže uživatel
+  zablokovaný po přihlášení může s platným access tokenem (až 15 minut) ještě kolekci vytvořit. Hlídá to test
+  `TC-US10-13` (`it.fails`) v `services/community/test/us-10-collection-visibility.spec.ts`.
 
 ## Přihlášení
 
@@ -463,7 +510,7 @@ platí až 15 minut. `user/removeViolation` porušení daného reportu vrátí z
 rozhodnutí) a zablokování zruší, když jich je zase méně než 5. Zrušené session zůstanou zrušené.
 
 - **Access token** je JWT podepsaný RS256: `sub` = id uživatele, `role` = `USER` nebo `ADMIN`, platí 15 minut.
-  Identity podepisuje soukromým klíčem, ostatní služby ověřují veřejným (zatím catalog).
+  Identity podepisuje soukromým klíčem, identity, catalog a community ověřují veřejným.
 - **Refresh token** platí 30 dní. V databázi je jen jeho hash a při každém refresh se mění za nový.
 - Oba tokeny jsou httpOnly cookies, ne hlavička `Authorization` (tu používá heslo na celý web, `SITE_AUTH`).
   Na serveru (`NODE_ENV=production`) se posílají jen přes HTTPS.
@@ -478,7 +525,8 @@ echo "JWT_PUBLIC_KEY=$(base64 < public.pem | tr -d '\n')"
 rm private.pem public.pem
 ```
 
-Lokálně patří oba řádky do `services/identity/.env`, na serveru do `~/assetStore/.env`. Soukromý klíč nikomu
+Lokálně patří oba řádky do `services/identity/.env` a řádek `JWT_PUBLIC_KEY` navíc do `services/catalog/.env`
+a `services/community/.env`; na serveru oba do `~/assetStore/.env`. Soukromý klíč nikomu
 neposílat a do gitu nepatří. Bez klíčů služba běží, ale přihlášení a refresh vrátí **503**.
 
 **Admin a demo účty:** `cd services/identity && npx tsx src/seed.ts` vytvoří admina `admin@example.com` s heslem
@@ -587,12 +635,14 @@ třech `schema.prisma` stejný a tak má zůstat.
 | Služba | Akce | Stav |
 |---|---|---|
 | catalog | `assetCreated`, `assetUpdated`, `assetDeleted` | zapisuje se |
-| community | `reportResolved`, `reportRejected` | `reportRejected` (US-7) se zapisuje, přijetí reportu (US-6) zatím není |
-| identity | `userDeleted` | jen tabulka a model, mazání uživatele zatím není |
+| community | `reportResolved` (US-6), `reportRejected` (US-7) | zapisuje se |
+| identity | `userDeleted` (US-8) | zapisuje se, ve stejné transakci jako smazání účtu |
 
 Sloupce: `actorId` (kdo akci provedl), `action`, `objectType` (`asset`, `report`, `user`), `objectId`, `changes`
 a `createdAt`. `changes` je jen u `assetUpdated`, obsahuje změněná pole: `{ "name": { "old": "…", "new": "…" } }`.
-V catalogu je `actorId` id přihlášeného uživatele (`sub` z access tokenu); starší záznamy ho mají prázdný.
+`actorId` je id přihlášeného uživatele (`sub` z access tokenu), u reportů a `userDeleted` id admina. Starší záznamy
+v catalogu (před 10. listopadem 2026) ho mají prázdný. Čas `createdAt` je v UTC. Záznamy jsou jen v databázi
+každé služby, v aplikaci ani přes API se zobrazit nedají.
 
 Pravidla:
 
@@ -732,7 +782,7 @@ v PR jako zelená nebo červená značka; pro veřejný repozitář je to zdarma
 
 | Úloha | Co kontroluje |
 |---|---|
-| Service (identity / catalog / community) | pro každou službu zvlášť: `npm ci`, platné schéma Prismy, migrace projdou na prázdné databázi, **schéma a migrace sedí**, `typecheck`, `build` |
+| Service (identity / catalog / community) | pro každou službu zvlášť: `npm ci`, platné schéma Prismy, migrace projdou na prázdné databázi, **schéma a migrace sedí**, `typecheck`, **testy** (`npm test`), `build` |
 | Backend | souhrn: zelený, jen když prošly všechny tři služby (tuhle kontrolu vyžaduje pravidlo pro `main`) |
 | Frontend | `npm ci`, `lint` (i varování jsou chyba), `build` |
 | Docker images | sestaví obrazy všech tří služeb i frontendu stejně jako při nasazení |
@@ -744,6 +794,7 @@ Když CI selže:
   `npm run db:migrate -- --name <co-se-změnilo>` a složku z `prisma/migrations/` commitnout.
 - **Lint**: `npm run lint` ve `frontend/` ukáže totéž lokálně.
 - **Typecheck nebo build**: `npm run typecheck` / `npm run build` v příslušné složce (nebo v kořeni pro všechny služby).
+- **Tests**: `npm test -w @assetstore/<služba>` z kořene (viz [Lokální vývoj](#lokální-vývoj), bod 4).
 
 Lokálně stačí před pushnutím pustit stejné příkazy; detail chyby je v PR pod „Details“ u neúspěšné kontroly.
 
@@ -783,7 +834,8 @@ Nastavení serveru je v `~/assetStore/.env`. Vzor je `.env.example`, samotný `.
 | `AWS_REGION` | region bucketu, `eu-central-1` |
 | `MAX_UPLOAD_MB` | největší povolená velikost nahrávaného souboru v MB, výchozí 100 |
 | `MAX_STORAGE_GB` | limit pro všechny soubory dohromady v GB, výchozí 5 |
-| `JWT_PUBLIC_KEY` | veřejný klíč pro ověření přihlášení (identity, catalog); bez něj catalog na zápis vrací 503 |
+| `JWT_PRIVATE_KEY` | soukromý klíč, jen identity; bez něj přihlášení a refresh vrací 503 |
+| `JWT_PUBLIC_KEY` | veřejný klíč pro ověření přihlášení (identity, catalog, community); bez něj catalog na zápis a community na cestách s přihlášením vrací 503 |
 | `INTERNAL_KEY` | společný klíč služeb pro volání `/internal/...`; prázdné = bez kontroly. `openssl rand -hex 32` |
 
 Nový server se poprvé připraví skriptem `deploy/setup-server.sh` (Docker, swap, naklonování repozitáře). Instance
