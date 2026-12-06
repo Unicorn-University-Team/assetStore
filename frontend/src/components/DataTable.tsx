@@ -11,13 +11,15 @@ type Props<T> = {
   rows: T[]
   getRowKey: (row: T) => string
   onRowClick?: (row: T) => void
+  // "plain": the rows are not links, so they do not look clickable.
+  className?: string
 }
 
 // A table where each page says which columns it has and what goes into each cell.
-export default function DataTable<T>({ columns, rows, getRowKey, onRowClick }: Props<T>) {
+export default function DataTable<T>({ columns, rows, getRowKey, onRowClick, className }: Props<T>) {
   return (
     <div className="table-scroll">
-      <table className="admin-table">
+      <table className={className ? `admin-table ${className}` : 'admin-table'}>
         <thead>
           <tr>
             {columns.map((column) => <th key={column.header}>{column.header}</th>)}

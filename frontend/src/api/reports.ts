@@ -49,9 +49,15 @@ export function createReport(assetId: string, reason: ReportReason): Promise<Rep
   return apiPost<Report>(`/assets/${encodeURIComponent(assetId)}/reports`, { reason })
 }
 
-export async function listReports(status: ReportStatusFilter, page = 1, signal?: AbortSignal): Promise<ReportPage> {
+export async function listReports(
+  status: ReportStatusFilter,
+  page = 1,
+  signal?: AbortSignal,
+  assetOwnerId?: string,
+): Promise<ReportPage> {
   const pageSize = 20
   const query = new URLSearchParams({ status, pageIndex: String(Math.max(0, page - 1)), pageSize: String(pageSize) })
+  if (assetOwnerId) query.set('assetOwnerId', assetOwnerId)
   const response = await apiGet<ReportListResponse>(`/reports?${query}`, signal)
   return {
     items: response.itemList,

@@ -293,9 +293,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .report-facts a { color: #3355e0; font-weight: 600; text-decoration: none; }
 .report-facts .muted { color: #999; }
 .report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.admin-table.plain tbody tr { cursor: default; }
+.admin-table.plain tbody tr:hover { background: transparent; }
+.button-danger { color: #fff; background: #e5484d; border-color: transparent; border-radius: 999px; }
+.button-danger:hover { background: #d13b40; }
+.button-danger:disabled { opacity: .55; cursor: default; }
+.confirm-dialog .error-box { margin: 16px 0 0; }
+.user-heading { align-items: center; }
+.user-heading .button { gap: 8px; min-height: 40px; padding-inline: 16px; }
+.user-heading .button svg { flex: none; }
+.account-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.account-status.status-suspended { color: #a33b4a; background: #fdecee; }
+.account-status.status-active { color: #1f6a35; background: #e7f6ec; }
+.user-facts { max-width: 480px; margin: 4px 0 28px; }
+.user-facts div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; font-size: 14px; }
+.user-facts dt { margin: 0; color: #888; font-weight: 500; }
+.user-facts dd { margin: 0; color: #111; }
+.history-heading { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+.history-note { margin: 0; color: #666; font-size: 13px; }
 @media (max-width: 600px) {
   .admin-page { padding-top: 18px; padding-bottom: 24px; }.admin-heading h1 { font-size: 26px; }
-  .report-facts div { grid-template-columns: 1fr; gap: 3px; }
+  .report-facts div, .user-facts div { grid-template-columns: 1fr; gap: 3px; }
 }
 
 /* Live data: a number that changed lights up for a moment; results of the previous search are dimmed while the
