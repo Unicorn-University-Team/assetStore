@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiGet, describeFailure } from '../api/client'
 import { assetTypeLabel, type Asset } from '../api/assets'
+import AddToCollection from '../components/AddToCollection'
 import AssetPreview from '../components/AssetPreview'
 import AssetReviews from '../components/AssetReviews'
 import ReportAsset from '../components/ReportAsset'
@@ -123,7 +124,9 @@ export default function AssetDetailPage() {
           <div className="download-count" aria-live="polite"><LiveCount value={asset.downloadCount} /> {asset.downloadCount === 1 ? 'download' : 'downloads'}</div>
           {/* download: an error answer (e.g. a missing file) fails in the browser's downloads instead of replacing this page */}
           <a className="button button-primary download-button" href={`/api/assets/${encodeURIComponent(asset.id)}/download`} download onClick={countDownload}>Download <span>↓</span><small>{formatSize(asset.fileSize)}</small></a>
-          <p className="free-note">Free to download · no account needed</p><div className="sidebar-rule"/>
+          <p className="free-note">Free to download · no account needed</p>
+          <AddToCollection key={asset.id} assetId={asset.id} assetName={asset.name} />
+          <div className="sidebar-rule"/>
           <dl className="asset-facts"><div><dt>File</dt><dd>{asset.fileName}</dd></div><div><dt>Size</dt><dd>{formatSize(asset.fileSize)}</dd></div><div><dt>Published</dt><dd>{new Date(asset.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div><div><dt>Downloads</dt><dd><LiveCount value={asset.downloadCount} /></dd></div></dl>
           <ReportAsset assetId={asset.id} assetName={asset.name} ownerId={asset.ownerId} />
         </aside>
