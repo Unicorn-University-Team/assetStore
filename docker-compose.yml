@@ -1,4 +1,4 @@
-# Whole stack on one machine: PostgreSQL (a database per service), four backend services,
+# Whole stack on one machine: PostgreSQL (a database per service), three backend services,
 # and Caddy serving the frontend and routing /api to the services (deploy/Caddyfile).
 # Server: docker compose up -d --build
 # Local databases only: docker compose up -d db-init
@@ -119,28 +119,9 @@ services:
       INTERNAL_KEY: ${INTERNAL_KEY:-}
       # Public key for checking access tokens (README, Přihlášení). Missing = reports answer 503.
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
-      # Told when a report changes, e-mails the people concerned (README, E-maily o reportech).
-      NOTIFIER_URL: http://notifier:3000
-
-  # E-mails about reports: a queue in its own database, sent over SMTP. Only other services call it.
-  notifier:
-    <<: *service
-    build:
-      context: .
-      dockerfile: services/Dockerfile
-      args:
-        SERVICE: notifier
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DATABASE_URL: postgres://assetstore:${POSTGRES_PASSWORD}@db:5432/notifier
-      IDENTITY_URL: http://identity:3000
-      INTERNAL_KEY: ${INTERNAL_KEY:-}
-      # Empty = e-mails are only written to the log (docker compose logs notifier).
-      SMTP_URL: ${SMTP_URL:-}
-      MAIL_FROM: ${MAIL_FROM:-Asset Store <support@fellor-horo.org>}
-      # Links in the e-mails.
-      SITE_URL: ${SITE_URL:-https://3-125-15-78.sslip.io}
+      # E-mails about reports go to the mailer on the VPS (README, E-maily o reportech). Empty key = no e-mails.
+      MAILER_URL: ${MAILER_URL:-https://notify.fellor-horo.org}
+      MAILER_API_KEY: ${MAILER_API_KEY:-}
 
   # Caddy with the built frontend inside (frontend/Dockerfile): serves the site, routes /api to the services.
   caddy:
@@ -164,7 +145,6 @@ services:
       - identity
       - catalog
       - community
-      - notifier
 
 volumes:
   db-data:

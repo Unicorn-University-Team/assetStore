@@ -7,11 +7,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
   // Backend services in local development (`npm run dev` in services/<name>).
-  // Another port: IDENTITY_URL, CATALOG_URL, COMMUNITY_URL or NOTIFIER_URL in frontend/.env.local.
+  // Another port: IDENTITY_URL, CATALOG_URL or COMMUNITY_URL in frontend/.env.local.
   const identity = env.IDENTITY_URL || 'http://localhost:3001'
   const catalog = env.CATALOG_URL || 'http://localhost:3002'
   const community = env.COMMUNITY_URL || 'http://localhost:3003'
-  const notifier = env.NOTIFIER_URL || 'http://localhost:3004'
   const health = (target: string) => ({ target, rewrite: () => '/health' })
 
   return {
@@ -27,7 +26,6 @@ export default defineConfig(({ mode }) => {
         '/api/health/identity': health(identity),
         '/api/health/catalog': health(catalog),
         '/api/health/community': health(community),
-        '/api/health/notifier': health(notifier),
         '^/api/(auth|users)([/?]|$)': identity,
         '^/api/assets/[^/]+/(reviews|reports)([/?]|$)': community,
         '^/api/(reviews|collections|reports)([/?]|$)': community,

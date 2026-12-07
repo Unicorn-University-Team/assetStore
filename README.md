@@ -24,11 +24,10 @@ Web běží na **https://3-125-15-78.sslip.io** (dočasná adresa, dokud nemáme
 ## Co kde leží
 
 ```
-services/                         backend: čtyři mikroslužby (npm workspaces)
+services/                         backend: tři mikroslužby (npm workspaces)
 ├── identity/                     uživatelé, přihlášení, role
 ├── catalog/                      assety, tagy, soubory v S3
 ├── community/                    recenze, kolekce, reporty
-├── notifier/                     e-maily o reportech (fronta a odesílání přes SMTP)
 └── Dockerfile                    jeden Dockerfile pro všechny služby
     každá služba:
     ├── prisma/schema.prisma      schéma její databáze
@@ -54,7 +53,7 @@ deploy/                           Caddy (API gateway), skripty pro server a AWS,
 docs/asset-preview/               specifikace a plán náhledů assetů (3D prohlížeč, zvuk)
 postman/                          kolekce a prostředí pro Postman
 .github/workflows/ci.yml          CI a automatické nasazení
-docker-compose.yml                celý stack: PostgreSQL, čtyři služby, Caddy s frontendem
+docker-compose.yml                celý stack: PostgreSQL, tři služby, Caddy s frontendem
 package.json                      kořen npm workspaces pro backend (frontend má vlastní)
 vitest.config.mts                 společné nastavení Vitestu pro testy služeb
 ```
@@ -72,14 +71,13 @@ vitest.config.mts                 společné nastavení Vitestu pro testy služe
 
 ## Architektura: mikroslužby
 
-Backend jsou čtyři samostatné služby. Každá má **vlastní databázi** a do cizí databáze nikdy nesahá.
+Backend jsou tři samostatné služby. Každá má **vlastní databázi** a do cizí databáze nikdy nesahá.
 
 | Služba | Data | Požadavky (spec) | Veřejné cesty | Lokální port |
 |---|---|---|---|---|
 | **identity** | uživatelé, session, porušení pravidel | AUTH-1…3, ADM-1, ADM-2 | `/api/auth/*`, `/api/users/*` | 3001 |
 | **catalog** | assety, tagy, soubory v S3 | AST-1…7, TAG-1…2 | `/api/assets/*`, `/api/tags/*` | 3002 |
 | **community** | recenze, kolekce, reporty | REV-1…3, COL-1…2, REP-1…3 | `/api/assets/:id/reviews`, `/api/assets/:id/reports`, `/api/collections/*`, `/api/reports/*` (`/api/reviews/*` má v gateway rezervováno, endpointy zatím nemá) | 3003 |
-| **notifier** | fronta e-mailů | e-maily o stavu reportů | žádné, volají ho jen služby (`/internal/events`) | 3004 |
 
 ```
 prohlížeč ──▶ Caddy (API gateway, HTTPS)
@@ -88,18 +86,15 @@ prohlížeč ──▶ Caddy (API gateway, HTTPS)
                │   /api/reviews, /api/collections, /api/reports ──▶ community ──▶ databáze community
                ├── /api/assets, /api/tags                     ──▶ catalog   ──▶ databáze catalog + S3
                └── všechno ostatní                             ──▶ frontend
-
-community ──/internal/events──▶ notifier ──▶ databáze notifier ──▶ SMTP server
-                                   └──/internal/contacts──▶ identity (e-mailové adresy)
 ```
 
 - **Caddy je API gateway.** Pro frontend existuje jen jedna adresa `/api`; Caddy podle cesty pošle požadavek
   správné službě (`deploy/Caddyfile`). Ve vývoji dělá totéž Vite (`frontend/vite.config.ts`), obě místa se musí
   měnit spolu. Neznámá cesta pod `/api` vrátí JSON 404.
-- **Databáze:** jeden PostgreSQL, v něm databáze `identity`, `catalog`, `community` a `notifier`. Vytvoří je služba `db-init`
+- **Databáze:** jeden PostgreSQL, v něm databáze `identity`, `catalog` a `community`. Vytvoří je služba `db-init`
   v `docker-compose.yml`. Mezi službami nejsou cizí klíče: `ownerId`, `userId`, `assetId` jsou jen UUID.
 - **Zdraví služeb:** každá služba má `GET /health` (kontroluje svou databázi, catalog i S3). Zvenku je to
-  `/api/health/identity`, `/api/health/catalog`, `/api/health/community`, `/api/health/notifier`.
+  `/api/health/identity`, `/api/health/catalog`, `/api/health/community`.
 - **Přihlášení:** krátký JWT a refresh token v httpOnly cookie. Token podepisuje identity, catalog a community ho
   ověřují samy veřejným klíčem (`requireAuth`, `requireRole` z `@assetstore/shared`). Podrobně v [Přihlášení](#přihlášení).
 - **Komunikace mezi službami:** přímé HTTP volání uvnitř sítě Dockeru na `/internal/...`, které Caddy ven
@@ -159,16 +154,16 @@ Potřeba: Node.js 24, Docker. Všechno se spouští z kořene repozitáře, poku
 
 ```bash
 cp .env.example .env              # vyplnit POSTGRES_PASSWORD, jen písmena a číslice
-docker compose up -d db-init      # PostgreSQL na localhost:5432 + databáze identity, catalog, community, notifier
+docker compose up -d db-init      # PostgreSQL na localhost:5432 + databáze identity, catalog, community
 ```
 
 **2. Backend:**
 
 ```bash
 npm install                       # všechny služby; sestaví packages/shared a vygeneruje klienty Prismy
-for s in identity catalog community notifier; do cp services/$s/.env.example services/$s/.env; done
+for s in identity catalog community; do cp services/$s/.env.example services/$s/.env; done
 # v každém .env doplnit heslo do DATABASE_URL, v services/catalog/.env navíc S3 (níže)
-npm run db:deploy --workspaces --if-present    # vytvoří tabulky ve všech čtyřech databázích
+npm run db:deploy --workspaces --if-present    # vytvoří tabulky ve všech třech databázích
 ```
 
 Každá služba se pouští ve vlastním terminálu (nebo jen ta, na které se pracuje):
@@ -177,7 +172,6 @@ Každá služba se pouští ve vlastním terminálu (nebo jen ta, na které se p
 cd services/identity && npm run dev     # http://localhost:3001
 cd services/catalog && npm run dev      # http://localhost:3002
 cd services/community && npm run dev    # http://localhost:3003
-cd services/notifier && npm run dev     # http://localhost:3004 (e-maily; bez SMTP_URL jen do logu)
 ```
 
 V `services/catalog/.env` navíc:
@@ -456,8 +450,11 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 
 ### E-maily o reportech
 
-Když se report změní, community to po uložení oznámí službě **notifier** (`POST /internal/events`, bez čekání:
-chyba notifieru report nikdy nezastaví, jen se zapíše do logu). Notifier pošle e-mail:
+E-maily posílá samostatná služba **mailer** na našem VPS (repozitář
+[assetStore-mailer](https://github.com/Unicorn-University-Team/assetStore-mailer), `https://notify.fellor-horo.org`).
+Když se report změní, community po uložení zjistí adresy u identity (`GET /internal/contacts`) a pošle mailerovi
+událost i s příjemci (`POST /v1/events`, hlavička `Authorization: Bearer <MAILER_API_KEY>`). Mailer je uloží do
+své fronty a odešle přes SMTP (Amazon SES, odesílatel `support@fellor-horo.org`).
 
 | Událost | Komu | Co v e-mailu je |
 |---|---|---|
@@ -467,20 +464,14 @@ chyba notifieru report nikdy nezastaví, jen se zapíše do logu). Notifier poš
 | `reportResolved` (US-6) | vlastníkovi assetu | porušení bylo potvrzeno, kolik má potvrzených porušení z 5, případně že je účet zablokovaný |
 | `reportRejected` (US-7) | autorovi | report byl zamítnut, asset zůstává |
 
-- **Fronta ve vlastní databázi** (`services/notifier/prisma/schema.prisma`): community jen uloží událost (`event`,
-  stejná událost podruhé se neuloží). Worker v notifieru každých 5 s udělá z události e-maily (adresy zjistí
-  u identity, `GET /internal/contacts`) a pošle je. Co se nepovede (identity nebo SMTP neodpoví), zkusí znovu za
-  1 min, 5 min, 15 min, 1 h, 3 h a 6 h, potom má stav `failed` a chybu v `last_error`.
-- **Odesílání:** `SMTP_URL` (třeba `smtps://uzivatel%40domena:heslo@smtp.domena:465`), odesílatel `MAIL_FROM`.
-  Prázdné `SMTP_URL` = e-maily se jen vypíšou do logu (`docker compose logs notifier`), lokálně stačí to.
-  `GET /api/health/notifier` ukazuje `mailer` (`smtp` nebo `log`). Stav e-mailů je v tabulce `email` databáze `notifier`.
-  Na produkci s prázdným `SMTP_URL` jde do logu jen předmět, adresy a text ne.
-- **Jednou, i při dvou běžících notifierech:** worker si e-mail před odesláním zabere (posune `next_attempt_at`
-  o 10 min). Když proces spadne mezi odesláním a uložením `sent`, e-mail odejde znovu po 10 min. Při zastavení
-  kontejneru (SIGTERM) worker dokončí rozjeté kolo.
+- **Report nikdy nečeká na e-mail.** Community volá mailer na pozadí (`services/community/src/clients/mailer.client.ts`),
+  při výpadku identity nebo maileru to zkusí ještě za 2 s a 10 s, pak chybu jen zapíše do logu. Stejnou událost
+  mailer podruhé neuloží, takže opakování nikdy nepošle e-mail dvakrát.
+- **Nastavení community:** `MAILER_URL` a `MAILER_API_KEY`. Prázdné kterékoli = e-maily vypnuté, reporty fungují
+  stejně. Klíč je na VPS v secretu `mailer-env` (návod v README maileru).
 - **Spam:** odesílatel zatím nemá reputaci, e-maily můžou skončit ve spamu. Proto každý e-mail končí prosbou
-  označit ho jako „Není spam“ a frontend po odeslání reportu připomene, ať uživatel spam zkontroluje.
-- Uživatel, který mezitím byl smazán, e-mail nedostane. Vypnutí: prázdné `NOTIFIER_URL` v community.
+  označit ho jako „Not spam“ a frontend po odeslání reportu připomene, ať uživatel spam zkontroluje.
+- Fronta, opakování a stav odeslaných e-mailů jsou popsané v README maileru.
 
 ## Recenze
 
@@ -626,8 +617,7 @@ community ──GET /internal/assets/:id/exists──▶ catalog ──▶ datab
 | community | `DELETE /internal/assets/:assetId` | `{ "reviews", "collectionLinks", "reports", "keptReports" }` (počty): smaže recenze, položky kolekcí a reporty `open` a `rejected` assetu; reporty `resolved` zůstanou jako historie s `assetId: null` | catalog (smazání assetu, US-3) |
 | catalog | `GET /internal/users/:userId/assets` | `{ "assetIds": [...] }` všech assetů uživatele | identity (smazání uživatele, US-8) |
 | community | `DELETE /internal/users/:userId` `{ assetIds }` | `{ "reviews", "collections", "reports", "assets": { ... } }` (počty): smaže recenze, kolekce a reporty `open` uživatele a obsah zadaných assetů jako `DELETE /internal/assets/:assetId` | identity (smazání uživatele, US-8) |
-| notifier | `POST /internal/events` `{ type, report, assetOwner? }` | **202** `{ "queued": boolean }` (`false` = stejná událost už je uložená) | community (report vytvořen, přijat, zamítnut) |
-| identity | `GET /internal/contacts?ids=<id>,<id>` nebo `?role=ADMIN` | `{ "itemList": [{ "id", "username", "email" }] }`, neznámá id chybí | notifier (adresy pro e-maily) |
+| identity | `GET /internal/contacts?ids=<id>,<id>` (nejvýš 100) nebo `?role=ADMIN` | `{ "itemList": [{ "id", "username", "email" }] }`, neznámá id chybí | community (adresy pro e-maily o reportech) |
 | catalog | `DELETE /internal/users/:userId/assets` | `{ "assetIds": [...] }`: smaže assety uživatele (bez audit logu), pak jejich soubory a náhledy v S3 (chyba S3 jen do logu) | identity (smazání uživatele, US-8) |
 
 ### Nová interní cesta
@@ -818,10 +808,10 @@ v PR jako zelená nebo červená značka; pro veřejný repozitář je to zdarma
 
 | Úloha | Co kontroluje |
 |---|---|
-| Service (identity / catalog / community / notifier) | pro každou službu zvlášť: `npm ci`, platné schéma Prismy, migrace projdou na prázdné databázi, **schéma a migrace sedí**, `typecheck`, **testy** (`npm test`), `build` |
-| Backend | souhrn: zelený, jen když prošly všechny čtyři služby (tuhle kontrolu vyžaduje pravidlo pro `main`) |
+| Service (identity / catalog / community) | pro každou službu zvlášť: `npm ci`, platné schéma Prismy, migrace projdou na prázdné databázi, **schéma a migrace sedí**, `typecheck`, **testy** (`npm test`), `build` |
+| Backend | souhrn: zelený, jen když prošly všechny tři služby (tuhle kontrolu vyžaduje pravidlo pro `main`) |
 | Frontend | `npm ci`, `lint` (i varování jsou chyba), `build` |
-| Docker images | sestaví obrazy všech čtyř služeb i frontendu stejně jako při nasazení |
+| Docker images | sestaví obrazy všech tří služeb i frontendu stejně jako při nasazení |
 | Deploy | jen po mergi do `main` a jen když jsou všechny kontroly výše zelené: nasadí na server (viz [Nasazení](#nasazení)) |
 
 Když CI selže:
@@ -845,9 +835,9 @@ aktualizuje server:
    `assetstore-github-deploy` může použít jen větev `main` tohoto repozitáře.
 2. Přes AWS SSM pošle serveru příkaz: posunout `main` přesně na otestovaný commit a spustit `deploy/deploy.sh`.
    Port SSH zůstává zavřený.
-3. `deploy/deploy.sh` sestaví a restartuje kontejnery, počká, až jsou všechny čtyři služby zdravé, a smaže staré
+3. `deploy/deploy.sh` sestaví a restartuje kontejnery, počká, až jsou všechny tři služby zdravé, a smaže staré
    obrazy, aby se nezaplnil disk. Každá služba při startu sama použije nové migrace své databáze.
-4. Úloha nakonec ověří `https://3-125-15-78.sslip.io/api/health/<služba>` pro všechny čtyři služby.
+4. Úloha nakonec ověří `https://3-125-15-78.sslip.io/api/health/<služba>` pro všechny tři služby.
 
 Průběh a výsledek je vidět v záložce **Actions**, u commitu v `main` je zelená nebo červená značka. Nasazení jdou
 jedno po druhém, nikdy dvě najednou.
@@ -873,9 +863,8 @@ Nastavení serveru je v `~/assetStore/.env`. Vzor je `.env.example`, samotný `.
 | `JWT_PRIVATE_KEY` | soukromý klíč, jen identity; bez něj přihlášení a refresh vrací 503 |
 | `JWT_PUBLIC_KEY` | veřejný klíč pro ověření přihlášení (identity, catalog, community); bez něj catalog na zápis a community na cestách s přihlášením vrací 503 |
 | `INTERNAL_KEY` | společný klíč služeb pro volání `/internal/...`; prázdné = bez kontroly. `openssl rand -hex 32` |
-| `SMTP_URL` | SMTP server pro e-maily o reportech (notifier); prázdné = e-maily jen do logu |
-| `MAIL_FROM` | odesílatel e-mailů, výchozí `Asset Store <support@fellor-horo.org>` |
-| `SITE_URL` | adresa webu pro odkazy v e-mailech, výchozí `https://3-125-15-78.sslip.io` |
+| `MAILER_URL` | adresa maileru, výchozí `https://notify.fellor-horo.org` |
+| `MAILER_API_KEY` | klíč pro mailer (secret `mailer-env` na VPS); prázdné = e-maily o reportech vypnuté |
 
 Nový server se poprvé připraví skriptem `deploy/setup-server.sh` (Docker, swap, naklonování repozitáře). Instance
 navíc potřebuje IAM roli s přístupem k bucketu.

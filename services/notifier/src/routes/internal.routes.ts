@@ -1,8 +1,0 @@
-import { Router } from 'express';
-import { EventController } from '../controllers/event.controller';
-
-// Routes for other services only. Caddy does not send /internal from outside, and app.ts puts
-// requireInternalKey in front of them.
-export const internalRoutes = Router();
-
-internalRoutes.post('/events', EventController.create);

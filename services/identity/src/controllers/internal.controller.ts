@@ -23,7 +23,7 @@ export const InternalController = {
   },
 
   // GET /internal/contacts?ids=<id>,<id> or ?role=ADMIN -> { itemList: [{ id, username, email }] }.
-  // Only for notifier (e-mails about reports); unknown ids are left out.
+  // Only for community, which hands the addresses to the mailer (e-mails about reports); unknown ids are left out.
   async contacts(req: Request, res: Response) {
     if (req.query.role !== undefined) {
       if (req.query.role !== "ADMIN") throw new HttpError(400, '"role" must be ADMIN');

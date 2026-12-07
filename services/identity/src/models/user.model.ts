@@ -59,7 +59,7 @@ export const UserModel = {
     });
   },
 
-  // E-mail contacts for notifier (GET /internal/contacts): these users, or every admin.
+  // E-mail contacts for e-mails about reports (GET /internal/contacts): these users, or every admin.
   async findContacts(filter: { ids: string[] } | { role: "ADMIN" }) {
     return await prisma.user.findMany({
       where: "ids" in filter ? { id: { in: filter.ids } } : { role: filter.role },

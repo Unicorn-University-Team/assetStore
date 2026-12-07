@@ -22,10 +22,6 @@
 		rewrite * /health
 		reverse_proxy community:3000
 	}
-	handle /api/health/notifier {
-		rewrite * /health
-		reverse_proxy notifier:3000
-	}
 
 	# identity: accounts, login, roles
 	@identity path /api/auth /api/auth/* /api/users /api/users/*
