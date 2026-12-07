@@ -473,7 +473,11 @@ chyba notifieru report nikdy nezastaví, jen se zapíše do logu). Notifier poš
   1 min, 5 min, 15 min, 1 h, 3 h a 6 h, potom má stav `failed` a chybu v `last_error`.
 - **Odesílání:** `SMTP_URL` (třeba `smtps://uzivatel%40domena:heslo@smtp.domena:465`), odesílatel `MAIL_FROM`.
   Prázdné `SMTP_URL` = e-maily se jen vypíšou do logu (`docker compose logs notifier`), lokálně stačí to.
-  `GET /api/health/notifier` ukazuje `mailer` (`smtp` nebo `log`) a počty e-mailů podle stavu.
+  `GET /api/health/notifier` ukazuje `mailer` (`smtp` nebo `log`). Stav e-mailů je v tabulce `email` databáze `notifier`.
+  Na produkci s prázdným `SMTP_URL` jde do logu jen předmět, adresy a text ne.
+- **Jednou, i při dvou běžících notifierech:** worker si e-mail před odesláním zabere (posune `next_attempt_at`
+  o 10 min). Když proces spadne mezi odesláním a uložením `sent`, e-mail odejde znovu po 10 min. Při zastavení
+  kontejneru (SIGTERM) worker dokončí rozjeté kolo.
 - **Spam:** odesílatel zatím nemá reputaci, e-maily můžou skončit ve spamu. Proto každý e-mail končí prosbou
   označit ho jako „Není spam“ a frontend po odeslání reportu připomene, ať uživatel spam zkontroluje.
 - Uživatel, který mezitím byl smazán, e-mail nedostane. Vypnutí: prázdné `NOTIFIER_URL` v community.

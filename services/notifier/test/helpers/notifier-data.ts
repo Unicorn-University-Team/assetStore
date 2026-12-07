@@ -22,6 +22,7 @@ function matches(row: Row, where: Where = {}): boolean {
     if (condition !== null && typeof condition === 'object' && 'lte' in condition) {
       return (row[key] as Date).getTime() <= (condition.lte as Date).getTime();
     }
+    if (condition instanceof Date) return (row[key] as Date).getTime() === condition.getTime();
     return row[key] === condition;
   });
 }
@@ -49,10 +50,10 @@ function table(defaults: () => Record<string, unknown>, unique: (row: Row) => st
       Object.assign(row, data);
       return { ...row };
     }),
-    groupBy: vi.fn(async () => {
-      const counts = new Map<unknown, number>();
-      for (const row of rows) counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
-      return [...counts].map(([status, count]) => ({ status, _count: { _all: count } }));
+    updateMany: vi.fn(async ({ where, data }: { where: Where; data: Record<string, unknown> }) => {
+      const hit = rows.filter((row) => matches(row, where));
+      for (const row of hit) Object.assign(row, data);
+      return { count: hit.length };
     }),
   };
 }

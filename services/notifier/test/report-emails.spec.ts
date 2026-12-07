@@ -14,6 +14,7 @@ import { app as identityApp } from '../../identity/src/app';
 import { NotifierClient } from '../../community/src/clients/notifier.client';
 import type { Report } from '../../community/src/models/report.model';
 import { app as notifierApp } from '../src/app';
+import { smtpOptions } from '../src/mailer';
 import { MAX_ATTEMPTS } from '../src/models/email.model';
 import { processEvents, sendEmails } from '../src/worker';
 
@@ -171,7 +172,27 @@ describe('E-mails about reports (community -> notifier -> identity -> SMTP)', ()
     }
     expect(notifierDb.email.rows[1]).toMatchObject({ status: 'failed', attempts: MAX_ATTEMPTS, lastError: expect.stringContaining('421') });
     const health = await (await request(notifier.url, '/health')).json();
-    expect(health).toMatchObject({ service: 'notifier', status: 'ok', mailer: 'log', emails: { sent: 1, failed: 1 } });
+    expect(health).toEqual({ service: 'notifier', status: 'ok', database: 'ok', mailer: 'log' });
+  });
+
+  it('NT-12: two workers at the same time send each e-mail only once', async () => {
+    await NotifierClient.reportChanged('reportCreated', report());
+    const now = new Date();
+    await processEvents(now);
+    const first = fakeMailer();
+    const second = fakeMailer();
+    await Promise.all([sendEmails(first.mailer, now), sendEmails(second.mailer, now)]);
+    expect(first.sent.length + second.sent.length).toBe(2);
+    expect(notifierDb.email.rows.every((row) => row.status === 'sent')).toBe(true);
+  });
+
+  it('NT-13: SMTP_URL becomes nodemailer options with short timeouts and the decoded password', () => {
+    expect(smtpOptions('smtps://AKIA123:a%2Bb%2Fc%3D@email-smtp.eu-central-1.amazonaws.com:465')).toMatchObject({
+      host: 'email-smtp.eu-central-1.amazonaws.com', port: 465, secure: true,
+      auth: { user: 'AKIA123', pass: 'a+b/c=' }, connectionTimeout: 10_000, socketTimeout: 30_000,
+    });
+    expect(smtpOptions('smtp://mail.example.test')).toMatchObject({ port: 587, secure: false, auth: undefined });
+    expect(() => smtpOptions('http://mail.example.test')).toThrow('smtp://');
   });
 
   it('NT-09: notifier refuses a bad event and calls without the internal key', async () => {

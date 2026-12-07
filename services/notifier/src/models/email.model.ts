@@ -8,6 +8,9 @@ const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000, 3 * 60 * 
 export const MAX_ATTEMPTS = RETRY_DELAYS_MS.length + 1;
 // How many rows one round of the worker takes.
 const BATCH = 20;
+// A claimed e-mail is not due again for this long, so a second notifier (a deploy that briefly runs two) does not
+// send it too. If the process dies between sending and saving "sent", the e-mail goes again after this time.
+const CLAIM_MS = 10 * 60_000;
 
 function errorText(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
@@ -72,6 +75,15 @@ export const EmailModel = {
     });
   },
 
+  // Takes the e-mail for this round: true only for the one worker that moved its time on first.
+  async claim(email: Email, now: Date): Promise<boolean> {
+    const { count } = await prisma.email.updateMany({
+      where: { id: email.id, status: 'pending', nextAttemptAt: email.nextAttemptAt },
+      data: { nextAttemptAt: new Date(now.getTime() + CLAIM_MS) },
+    });
+    return count === 1;
+  },
+
   async sent(email: Email, now: Date): Promise<void> {
     await prisma.email.update({
       where: { id: email.id },
@@ -83,9 +95,4 @@ export const EmailModel = {
     await prisma.email.update({ where: { id: email.id }, data: afterFailure(email.attempts, error, now) });
   },
 
-  // Numbers for /health: what waits and what was given up.
-  async counts(): Promise<Record<string, number>> {
-    const rows = await prisma.email.groupBy({ by: ['status'], _count: { _all: true } });
-    return Object.fromEntries(rows.map((row) => [row.status, row._count._all]));
-  },
 };

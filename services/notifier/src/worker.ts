@@ -48,20 +48,24 @@ async function emailsFor(event: ReportEvent): Promise<NewEmail[]> {
 // Step 2: send the e-mails that are due. A failed one is retried later with a growing delay.
 export async function sendEmails(mailer: Mailer, now = new Date()): Promise<void> {
   for (const email of await EmailModel.due(now)) {
+    if (!(await EmailModel.claim(email, now))) continue;
     try {
       await mailer.send({ to: email.toAddress, subject: email.subject, text: email.text, html: email.html });
       await EmailModel.sent(email, now);
     } catch (error) {
-      console.error(`E-mail ${email.id} to ${email.toAddress} failed (attempt ${email.attempts + 1}):`, error);
+      // The user id, not the address: logs should not collect e-mail addresses.
+      console.error(`E-mail ${email.id} to user ${email.userId} failed (attempt ${email.attempts + 1}):`, error);
       await EmailModel.failed(email, error, now);
     }
   }
 }
 
-// Runs both steps every env.pollMs, one round at a time. Returns a function that stops it.
-export function startWorker(mailer: Mailer): () => void {
+// Runs both steps every env.pollMs, one round at a time. Returns a function that stops it and waits until the round
+// in progress is finished, so a stopped container does not cut off an e-mail between sending and saving "sent".
+export function startWorker(mailer: Mailer): () => Promise<void> {
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
+  let running: Promise<void> = Promise.resolve();
   const round = async () => {
     try {
       await processEvents();
@@ -70,11 +74,12 @@ export function startWorker(mailer: Mailer): () => void {
       // For example the database is down; the next round tries again.
       console.error('Notifier round failed:', error);
     }
-    if (!stopped) timer = setTimeout(round, env.pollMs);
+    if (!stopped) timer = setTimeout(() => { running = round(); }, env.pollMs);
   };
-  timer = setTimeout(round, 0);
-  return () => {
+  timer = setTimeout(() => { running = round(); }, 0);
+  return async () => {
     stopped = true;
     clearTimeout(timer);
+    await running;
   };
 }
