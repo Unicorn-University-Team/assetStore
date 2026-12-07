@@ -451,7 +451,7 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 ### E-maily o reportech
 
 E-maily posílá samostatná služba **mailer** na našem VPS (repozitář
-[assetStore-mailer](https://github.com/Unicorn-University-Team/assetStore-mailer), `https://notify.fellor-horo.org`).
+[assetStore-mailer](https://github.com/Unicorn-University-Team/assetStore-mailer), `https://notify-assetstore.fellor-horo.org`).
 Když se report změní, community po uložení zjistí adresy u identity (`GET /internal/contacts`) a pošle mailerovi
 událost i s příjemci (`POST /v1/events`, hlavička `Authorization: Bearer <MAILER_API_KEY>`). Mailer je uloží do
 své fronty a odešle přes SMTP (Amazon SES, odesílatel `support@fellor-horo.org`).
@@ -863,7 +863,7 @@ Nastavení serveru je v `~/assetStore/.env`. Vzor je `.env.example`, samotný `.
 | `JWT_PRIVATE_KEY` | soukromý klíč, jen identity; bez něj přihlášení a refresh vrací 503 |
 | `JWT_PUBLIC_KEY` | veřejný klíč pro ověření přihlášení (identity, catalog, community); bez něj catalog na zápis a community na cestách s přihlášením vrací 503 |
 | `INTERNAL_KEY` | společný klíč služeb pro volání `/internal/...`; prázdné = bez kontroly. `openssl rand -hex 32` |
-| `MAILER_URL` | adresa maileru, výchozí `https://notify.fellor-horo.org` |
+| `MAILER_URL` | adresa maileru, výchozí `https://notify-assetstore.fellor-horo.org` |
 | `MAILER_API_KEY` | klíč pro mailer (secret `mailer-env` na VPS); prázdné = e-maily o reportech vypnuté |
 
 Nový server se poprvé připraví skriptem `deploy/setup-server.sh` (Docker, swap, naklonování repozitáře). Instance

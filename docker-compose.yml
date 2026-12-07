@@ -120,7 +120,7 @@ services:
       # Public key for checking access tokens (README, Přihlášení). Missing = reports answer 503.
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
       # E-mails about reports go to the mailer on the VPS (README, E-maily o reportech). Empty key = no e-mails.
-      MAILER_URL: ${MAILER_URL:-https://notify.fellor-horo.org}
+      MAILER_URL: ${MAILER_URL:-https://notify-assetstore.fellor-horo.org}
       MAILER_API_KEY: ${MAILER_API_KEY:-}
 
   # Caddy with the built frontend inside (frontend/Dockerfile): serves the site, routes /api to the services.
