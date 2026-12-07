@@ -448,6 +448,31 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
   `decidedByName`, `decidedAt`. `assetName` a `assetOwnerId` jsou uložené v době nahlášení, takže zůstanou i po
   smazání assetu. Jména uživatelů jsou `null`, když uživatel už neexistuje nebo identity neodpověděla.
 
+### E-maily o reportech
+
+E-maily posílá samostatná služba **mailer** na našem VPS (repozitář
+[assetStore-mailer](https://github.com/Unicorn-University-Team/assetStore-mailer), `https://notify-assetstore.fellor-horo.org`).
+Když se report změní, community po uložení zjistí adresy u identity (`GET /internal/contacts`) a pošle mailerovi
+událost i s příjemci (`POST /v1/events`, hlavička `Authorization: Bearer <MAILER_API_KEY>`). Mailer je uloží do
+své fronty a odešle přes SMTP (Amazon SES, odesílatel `support@fellor-horo.org`).
+
+| Událost | Komu | Co v e-mailu je |
+|---|---|---|
+| `reportCreated` (US-5) | autorovi reportu | potvrzení, že report dostali |
+| `reportCreated` (US-5) | všem adminům (kromě autora) | nový report a odkaz `/admin/reports/:id` |
+| `reportResolved` (US-6) | autorovi | report byl přijat |
+| `reportResolved` (US-6) | vlastníkovi assetu | porušení bylo potvrzeno, kolik má potvrzených porušení z 5, případně že je účet zablokovaný |
+| `reportRejected` (US-7) | autorovi | report byl zamítnut, asset zůstává |
+
+- **Report nikdy nečeká na e-mail.** Community volá mailer na pozadí (`services/community/src/clients/mailer.client.ts`),
+  při výpadku identity nebo maileru to zkusí ještě za 2 s a 10 s, pak chybu jen zapíše do logu. Stejnou událost
+  mailer podruhé neuloží, takže opakování nikdy nepošle e-mail dvakrát.
+- **Nastavení community:** `MAILER_URL` a `MAILER_API_KEY`. Prázdné kterékoli = e-maily vypnuté, reporty fungují
+  stejně. Klíč je na VPS v secretu `mailer-env` (návod v README maileru).
+- **Spam:** odesílatel zatím nemá reputaci, e-maily můžou skončit ve spamu. Proto každý e-mail končí prosbou
+  označit ho jako „Not spam“ a frontend po odeslání reportu připomene, ať uživatel spam zkontroluje.
+- Fronta, opakování a stav odeslaných e-mailů jsou popsané v README maileru.
+
 ## Recenze
 
 Recenze jsou ve službě **community** (tabulka `review`, `services/community/src/models/review.model.ts`). Stejně
@@ -592,6 +617,7 @@ community ──GET /internal/assets/:id/exists──▶ catalog ──▶ datab
 | community | `DELETE /internal/assets/:assetId` | `{ "reviews", "collectionLinks", "reports", "keptReports" }` (počty): smaže recenze, položky kolekcí a reporty `open` a `rejected` assetu; reporty `resolved` zůstanou jako historie s `assetId: null` | catalog (smazání assetu, US-3) |
 | catalog | `GET /internal/users/:userId/assets` | `{ "assetIds": [...] }` všech assetů uživatele | identity (smazání uživatele, US-8) |
 | community | `DELETE /internal/users/:userId` `{ assetIds }` | `{ "reviews", "collections", "reports", "assets": { ... } }` (počty): smaže recenze, kolekce a reporty `open` uživatele a obsah zadaných assetů jako `DELETE /internal/assets/:assetId` | identity (smazání uživatele, US-8) |
+| identity | `GET /internal/contacts?ids=<id>,<id>` (nejvýš 100) nebo `?role=ADMIN` | `{ "itemList": [{ "id", "username", "email" }] }`, neznámá id chybí | community (adresy pro e-maily o reportech) |
 | catalog | `DELETE /internal/users/:userId/assets` | `{ "assetIds": [...] }`: smaže assety uživatele (bez audit logu), pak jejich soubory a náhledy v S3 (chyba S3 jen do logu) | identity (smazání uživatele, US-8) |
 
 ### Nová interní cesta
@@ -837,6 +863,8 @@ Nastavení serveru je v `~/assetStore/.env`. Vzor je `.env.example`, samotný `.
 | `JWT_PRIVATE_KEY` | soukromý klíč, jen identity; bez něj přihlášení a refresh vrací 503 |
 | `JWT_PUBLIC_KEY` | veřejný klíč pro ověření přihlášení (identity, catalog, community); bez něj catalog na zápis a community na cestách s přihlášením vrací 503 |
 | `INTERNAL_KEY` | společný klíč služeb pro volání `/internal/...`; prázdné = bez kontroly. `openssl rand -hex 32` |
+| `MAILER_URL` | adresa maileru, výchozí `https://notify-assetstore.fellor-horo.org` |
+| `MAILER_API_KEY` | klíč pro mailer (secret `mailer-env` na VPS); prázdné = e-maily o reportech vypnuté |
 
 Nový server se poprvé připraví skriptem `deploy/setup-server.sh` (Docker, swap, naklonování repozitáře). Instance
 navíc potřebuje IAM roli s přístupem k bucketu.

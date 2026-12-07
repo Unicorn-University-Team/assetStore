@@ -59,6 +59,15 @@ export const UserModel = {
     });
   },
 
+  // E-mail contacts for e-mails about reports (GET /internal/contacts): these users, or every admin.
+  async findContacts(filter: { ids: string[] } | { role: "ADMIN" }) {
+    return await prisma.user.findMany({
+      where: "ids" in filter ? { id: { in: filter.ids } } : { role: filter.role },
+      select: { id: true, username: true, email: true },
+      orderBy: { createdAt: "asc" },
+    });
+  },
+
   async findPublicById(resLocalUserId: string) {
     return await prisma.user.findUnique({
       where: { id: resLocalUserId },

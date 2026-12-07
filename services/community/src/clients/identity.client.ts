@@ -1,6 +1,12 @@
 import { callService, HttpError } from '@assetstore/shared';
 import { env } from '../config/env';
 
+export interface Contact {
+  id: string;
+  username: string;
+  email: string;
+}
+
 // Questions community asks the identity service. Its database is not ours, so we ask over HTTP.
 export const IdentityClient = {
   // Username by user id. Names are only for display: when identity is down or fails, the map is empty
@@ -30,6 +36,26 @@ export const IdentityClient = {
     );
     // identity answers with ids in lower case.
     return itemList.find((user) => user.id === userId.toLowerCase())?.status ?? null;
+  },
+
+  // E-mail contacts for the mailer (GET /internal/contacts); deleted users are left out. Throws when identity fails.
+  async contacts(ids: string[]): Promise<Contact[]> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return [];
+    const { itemList } = await callService<{ itemList: Contact[] }>(
+      env.identityUrl,
+      `/internal/contacts?ids=${unique.map(encodeURIComponent).join(',')}`,
+      { internalKey: env.internalKey },
+    );
+    return itemList;
+  },
+
+  // E-mail contacts of every admin.
+  async admins(): Promise<Contact[]> {
+    const { itemList } = await callService<{ itemList: Contact[] }>(env.identityUrl, '/internal/contacts?role=ADMIN', {
+      internalKey: env.internalKey,
+    });
+    return itemList;
   },
 
   // AM user/addViolation (US-6): +1 confirmed violation of the owner for this report (a report counts only once);
