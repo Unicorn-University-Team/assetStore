@@ -7,7 +7,8 @@
     "packages/shared",
     "services/identity",
     "services/catalog",
-    "services/community"
+    "services/community",
+    "services/notifier"
   ],
   "scripts": {
     "postinstall": "npm run build -w @assetstore/shared && npm run db:generate --workspaces --if-present",

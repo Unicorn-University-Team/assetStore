@@ -22,6 +22,23 @@ export const InternalController = {
     res.json({ itemList });
   },
 
+  // GET /internal/contacts?ids=<id>,<id> or ?role=ADMIN -> { itemList: [{ id, username, email }] }.
+  // Only for notifier (e-mails about reports); unknown ids are left out.
+  async contacts(req: Request, res: Response) {
+    if (req.query.role !== undefined) {
+      if (req.query.role !== "ADMIN") throw new HttpError(400, '"role" must be ADMIN');
+      res.json({ itemList: await UserModel.findContacts({ role: "ADMIN" }) });
+      return;
+    }
+    const raw = req.query.ids;
+    if (typeof raw !== "string") throw new HttpError(400, 'Give "ids" (comma-separated) or "role"');
+    const ids = [...new Set(raw.split(",").map((id) => id.trim().toLowerCase()).filter(Boolean))];
+    if (ids.length > MAX_IDS || ids.some((id) => !UUID.test(id))) {
+      throw new HttpError(400, `"ids" must be at most ${MAX_IDS} uuids`);
+    }
+    res.json({ itemList: ids.length ? await UserModel.findContacts({ ids }) : [] });
+  },
+
   // POST /internal/users/:id/violations { reportId } (AM user/addViolation, called by community report/accept)
   // -> the account. 404 = no such account (userAccountDoesNotExist).
   async addViolation(req: Request<{ id: string }>, res: Response) {

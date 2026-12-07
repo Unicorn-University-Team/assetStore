@@ -6,12 +6,12 @@ cd "$(dirname "$0")/.."
 
 echo "Deploying $(git log --oneline -1)"
 # One image at a time: building all services in parallel needs more memory than the server has.
-for image in identity catalog community caddy; do
+for image in identity catalog community notifier caddy; do
   docker compose build "$image" </dev/null
 done
 docker compose up -d --remove-orphans </dev/null
 
-SERVICES="identity catalog community"
+SERVICES="identity catalog community notifier"
 # Prints the services that are not healthy (yet).
 unhealthy() {
   for service in $SERVICES; do

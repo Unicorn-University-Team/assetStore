@@ -3,3 +3,4 @@
 SELECT 'CREATE DATABASE identity'  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'identity')  \gexec
 SELECT 'CREATE DATABASE catalog'   WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'catalog')   \gexec
 SELECT 'CREATE DATABASE community' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'community') \gexec
+SELECT 'CREATE DATABASE notifier'  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'notifier')  \gexec

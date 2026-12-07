@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [identity, catalog, community]
+        service: [identity, catalog, community, notifier]
     defaults:
       run:
         working-directory: services/${{ matrix.service }}
@@ -132,6 +132,15 @@ jobs:
           push: false
           cache-from: type=gha,scope=community
           cache-to: type=gha,mode=max,scope=community
+      - name: Notifier image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: services/Dockerfile
+          build-args: SERVICE=notifier
+          push: false
+          cache-from: type=gha,scope=notifier
+          cache-to: type=gha,mode=max,scope=notifier
       - name: Frontend image (Caddy with the built site)
         uses: docker/build-push-action@v7
         with:
@@ -183,7 +192,7 @@ jobs:
           [ "$STATUS" = Success ]
       - name: Services are healthy
         run: |
-          for service in identity catalog community; do
+          for service in identity catalog community notifier; do
             ok=
             for _ in $(seq 1 12); do
               curl -fsS "$SITE_URL/api/health/$service" && { ok=1; break; }

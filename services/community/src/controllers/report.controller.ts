@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { HttpError } from '@assetstore/shared';
 import { CatalogClient } from '../clients/catalog.client';
 import { IdentityClient } from '../clients/identity.client';
+import { NotifierClient } from '../clients/notifier.client';
 import {
   REPORT_REASONS,
   REPORT_STATUSES,
@@ -91,6 +92,7 @@ export const ReportController = {
       authorId,
       reason,
     });
+    void NotifierClient.reportChanged('reportCreated', report);
     res.status(201).json(toReportView(report));
   },
 
@@ -137,6 +139,7 @@ export const ReportController = {
       throw new HttpError(404, 'Report not found');
     }
 
+    void NotifierClient.reportChanged('reportResolved', accepted, owner);
     res.json({
       ...toReportView(accepted),
       assetOwnerStatus: owner.status,
@@ -148,6 +151,7 @@ export const ReportController = {
   async reject(req: Request<{ id: string }>, res: Response) {
     const report = UUID.test(req.params.id) ? await ReportModel.reject(req.params.id, res.locals.userId) : null;
     if (!report) throw new HttpError(404, 'Report not found');
+    void NotifierClient.reportChanged('reportRejected', report);
     res.json(toReportView(report));
   },
 };

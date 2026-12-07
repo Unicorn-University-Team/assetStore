@@ -88,7 +88,7 @@ export default function ReportAsset({ assetId, assetName, ownerId }: { assetId: 
 
   if (status === 'loading' || (user && user.id === ownerId)) return null
   // The button that opened the dialogs is gone now, so the focus goes to the note that replaced it.
-  if (step === 'sent') return <p ref={focusNote} tabIndex={-1} className="report-note" role="status">Thanks, your report was sent. An admin will review it.</p>
+  if (step === 'sent') return <p ref={focusNote} tabIndex={-1} className="report-note" role="status">Thanks, your report was sent. An admin will review it and we will e-mail you the result. If it does not arrive, check your spam folder.</p>
   if (step === 'already') return <p ref={focusNote} tabIndex={-1} className="report-note" role="status">You have already reported this asset. An admin will review it.</p>
 
   function start() {
