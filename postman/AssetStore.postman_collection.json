@@ -1023,6 +1023,39 @@
               }
             }
           ]
+        },
+        {
+          "name": "Remove asset",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/{{collectionId}}/assets/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "{{collectionId}}",
+                "assets",
+                "{{assetId}}"
+              ]
+            },
+            "description": "US-11.1: removes an asset (assetId) from a collection of the logged-in user; the asset itself stays in the catalogue. Needs Login, Create and Add asset. 200 = the collection with the assets left in it (assetList: id, name, type). Another user's collection 403 (also for an admin), unknown collection or an asset that is not in the collection 404 (also when sent a second time)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the asset is not in the collection any more', () => pm.expect(pm.response.json().assetList.map((asset) => asset.id)).to.not.include(pm.collectionVariables.get('assetId')));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

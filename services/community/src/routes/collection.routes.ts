@@ -11,3 +11,4 @@ collectionRoutes.post('/', CollectionController.create);
 collectionRoutes.get('/', CollectionController.listMy);
 collectionRoutes.get('/:id', CollectionController.get);
 collectionRoutes.post('/:id/assets', CollectionController.addAsset);
+collectionRoutes.delete('/:id/assets/:assetId', CollectionController.removeAsset);

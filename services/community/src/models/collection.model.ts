@@ -54,4 +54,11 @@ export const CollectionModel = {
       throw error;
     }
   },
+
+  // AM collectionAsset DAO delete (US-11.1): removes the link only, the asset stays. One query both checks and
+  // deletes, so two requests at the same time cannot both report a removal. false = the asset was not in the collection.
+  async removeAsset(collectionId: string, assetId: string): Promise<boolean> {
+    const result = await prisma.collectionAsset.deleteMany({ where: { collectionId, assetId } });
+    return result.count > 0;
+  },
 };

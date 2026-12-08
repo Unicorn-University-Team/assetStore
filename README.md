@@ -414,9 +414,7 @@ Nahrání a smazání potřebují přihlášení: `cookies.txt` vznikne při př
 
 ### Chybí nebo je v plánu
 
-- Odebrání assetu z kolekce (US-11.1, `collection/removeAsset`); smazání celé kolekce se dělat nebude.
-- E-mail autorovi reportu a vlastníkovi assetu po přijetí nebo zamítnutí reportu. V kódu zatím žádné posílání e-mailů
-  není.
+- Smazání celé kolekce se dělat nebude (rozhodnutí analytiků); z kolekce jde odebrat jen jednotlivý asset (US-11.1).
 
 ## Nahlášení assetů (reporty)
 
@@ -507,6 +505,7 @@ vidí jen on.
 | `GET` | `/api/collections` | přihlášený | vlastní kolekce od nejnovějších: `{ itemList }` |
 | `GET` | `/api/collections/:id?pageIndex=&pageSize=` | vlastník kolekce | AM `collection/get`: kolekce + stránka jejích assetů `assetList: [{ id, name, type }]` a `pageInfo: { pageIndex, pageSize, total }` (`pageSize` 1–100, výchozí 20); neplatné id **400**, neexistující kolekce **404**, cizí kolekce **403**; assety mezitím smazané v catalogu v `assetList` chybí |
 | `POST` | `/api/collections/:id/assets` | vlastník kolekce | US-11: `{ assetId }` → **201** kolekce s `assetList: [{ id, name, type }]`; cizí kolekce **403** (i pro admina), neexistující kolekce nebo asset **404**, asset už v kolekci **409**, nejvýš 1000 assetů v kolekci (**409**) |
+| `DELETE` | `/api/collections/:id/assets/:assetId` | vlastník kolekce | US-11.1, AM `collection/removeAsset`: odebere asset z kolekce (asset v catalogu zůstane) → **200** kolekce se zbylými assety `assetList: [{ id, name, type }]`; neplatné id **400**, cizí kolekce **403** (i pro admina), neexistující kolekce nebo asset, který v kolekci není, **404**; asset mezitím smazaný v catalogu jde odebrat také |
 
 - `name` je povinný, 1–100 znaků, `description` nepovinný, nejvýš 2000 znaků (obojí se ořízne), jinak **400**.
   Bez přihlášení **401**.
