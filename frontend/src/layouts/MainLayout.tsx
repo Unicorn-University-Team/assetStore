@@ -51,9 +51,57 @@ function HeaderAccount() {
   )
 }
 
+function HeaderWorkspaceMenu() {
+  const [menuPath, setMenuPath] = useState<string | null>(null)
+  const menuId = useId()
+  const menuRef = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const open = menuPath === pathname
+
+  useEffect(() => {
+    if (!open) return
+    function onPointer(event: MouseEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuPath(null)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuPath(null)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="header-workspace" ref={menuRef}>
+      <button
+        type="button"
+        className="header-workspace-button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setMenuPath(open ? null : pathname)}
+      >
+        <span className="header-workspace-long">My workspace</span>
+        <span className="header-workspace-short">Workspace</span>
+        <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open && (
+        <div className="workspace-menu-panel" id={menuId}>
+          <NavLink to="/my/assets" end className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>My assets</NavLink>
+          <NavLink to="/my/assets/new" className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>New asset</NavLink>
+          <NavLink to="/my/collections" className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>My collections</NavLink>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SiteHeader() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { user, status } = useAuth()
   // The catalogue has its own search field; a second one in the header would do the same thing.
   const isCatalog = pathname === '/'
 
@@ -69,8 +117,10 @@ function SiteHeader() {
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>assetStore</span>
         </Link>
         {isCatalog ? <span className="header-spacer" /> : <SearchBar value="" onSearch={searchAssets} />}
-        {/* On a phone only "Publish": with the account links it still fits on the first row. */}
-        <Link className="header-publish" to="/my/assets/new">Publish<span className="header-publish-more"> an asset</span></Link>
+        {/* On a phone the label is short ("Publish" / "Workspace") so the account links still fit on the first row. */}
+        {status === 'ready' && user ? <HeaderWorkspaceMenu /> : (
+          <Link className="header-publish" to="/my/assets/new">Publish<span className="header-publish-more"> an asset</span></Link>
+        )}
         <HeaderAccount />
       </div>
     </header>
