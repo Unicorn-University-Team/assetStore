@@ -18,4 +18,7 @@ export const env = {
   // US-8 user/delete asks catalog and community to delete the content of the user.
   catalogUrl: process.env.CATALOG_URL ?? 'http://localhost:3002',
   communityUrl: process.env.COMMUNITY_URL ?? 'http://localhost:3003',
+  // Welcome e-mail after registration: the mailer on the VPS (repo assetStore-mailer). Either empty = no e-mail.
+  mailerUrl: process.env.MAILER_URL ?? '',
+  mailerApiKey: process.env.MAILER_API_KEY ?? '',
 };
