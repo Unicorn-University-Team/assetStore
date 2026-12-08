@@ -60,6 +60,11 @@ export const ReviewController = {
   // one review per user and asset.
   async create(req: Request<{ assetId: string }>, res: Response) {
     const authorId: string = res.locals.userId;
+
+    const status = await IdentityClient.status(authorId);
+    if(status === 'SUSPENDED') {
+      throw new HttpError(403, 'User account is suspended.')
+    }
     const body = (req.body ?? {}) as { rating?: unknown; comment?: unknown };
     const rating = readRating(body.rating);
     const comment = readComment(body.comment);
