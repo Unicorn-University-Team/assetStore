@@ -158,4 +158,22 @@ export const CollectionController = {
 
     res.status(201).json({ ...toCollectionView(collection), assetList: await assetListOf([...assetIds, assetId]) });
   },
+
+  // US-11.1, AM collection/removeAsset, DELETE /api/collections/:id/assets/:assetId: the owner takes an asset out of
+  // the collection; the asset itself stays in the catalogue. -> the collection with the assets left in it.
+  async removeAsset(req: Request<{ id: string; assetId: string }>, res: Response) {
+    const collectionId = readId(req.params.id).toLowerCase();
+    const assetId = readId(req.params.assetId).toLowerCase();
+
+    const collection = await CollectionModel.findById(collectionId);
+    if (!collection) throw new HttpError(404, 'Collection does not exist');
+    // Also for an admin: only the owner can change the collection (AM userNotOwner).
+    if (collection.ownerId !== res.locals.userId) throw new HttpError(403, 'Only the owner can change the collection');
+
+    // No call to catalog: the link is in this database, and an asset deleted in the catalogue can still be taken out.
+    const removed = await CollectionModel.removeAsset(collectionId, assetId);
+    if (!removed) throw new HttpError(404, 'The asset is not in the collection');
+
+    res.json({ ...toCollectionView(collection), assetList: await assetListOf(await CollectionModel.listAssetIds(collectionId)) });
+  },
 };
