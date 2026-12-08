@@ -12,6 +12,7 @@ type StoredReview = {
 const state = vi.hoisted(() => ({
   reviews: [] as StoredReview[],
   assets: new Map<string, { id: string; name: string; ownerId: string | null; type: string }>(),
+  suspended: new Set<string>(),
 }));
 
 vi.mock('../src/config/env', async () => ({
@@ -27,6 +28,7 @@ vi.mock('../src/clients/catalog.client', () => ({
 }));
 vi.mock('../src/clients/identity.client', () => ({
   IdentityClient: {
+    status: vi.fn(async (id: string) => (state.suspended.has(id) ? 'SUSPENDED' : 'ACTIVE')),
     usernames: vi.fn(async (ids: (string | null)[]) => new Map(
       ids.filter((id): id is string => id !== null).map((id) => [id, `user-${id.slice(0, 8)}`]),
     )),
@@ -84,6 +86,7 @@ describe('US-4 — own asset, duplicate review, and rating boundaries', () => {
     vi.clearAllMocks();
     state.reviews.length = 0;
     state.assets.clear();
+    state.suspended.clear();
     assetId = randomUUID();
     ownerId = randomUUID();
     reviewerId = randomUUID();
@@ -130,6 +133,14 @@ describe('US-4 — own asset, duplicate review, and rating boundaries', () => {
     expect(second.status).toBe(409);
     expect(await second.json()).toEqual({ error: 'You have already reviewed this asset' });
     expect(state.reviews).toEqual([first]);
+  });
+
+  it('TC-US4-09: a suspended user cannot create a review (403), no write', async () => {
+    state.suspended.add(reviewerId);
+    const response = await post({ rating: 5, comment: 'Suspended review' }, reviewerCookie);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'User account is suspended.' });
+    expect(state.reviews).toHaveLength(0);
   });
 
   it.each([0, -1, 6, 100, 1.5, 4.5, '5', null, undefined])(
