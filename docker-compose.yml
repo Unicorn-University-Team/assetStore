@@ -77,6 +77,9 @@ services:
       # Deleting a user (US-8) deletes the user's assets in catalog and reviews, collections and reports in community.
       CATALOG_URL: http://catalog:3000
       COMMUNITY_URL: http://community:3000
+      # Welcome e-mail after registration, sent by the mailer on the VPS (README, E-maily (reporty a uvítání)). Empty key = no e-mail.
+      MAILER_URL: ${MAILER_URL:-https://notify-assetstore.fellor-horo.org}
+      MAILER_API_KEY: ${MAILER_API_KEY:-}
 
   catalog:
     <<: *service
@@ -119,7 +122,7 @@ services:
       INTERNAL_KEY: ${INTERNAL_KEY:-}
       # Public key for checking access tokens (README, Přihlášení). Missing = reports answer 503.
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
-      # E-mails about reports go to the mailer on the VPS (README, E-maily o reportech). Empty key = no e-mails.
+      # E-mails about reports go to the mailer on the VPS (README, E-maily (reporty a uvítání)). Empty key = no e-mails.
       MAILER_URL: ${MAILER_URL:-https://notify-assetstore.fellor-horo.org}
       MAILER_API_KEY: ${MAILER_API_KEY:-}
 

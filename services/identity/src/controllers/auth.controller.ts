@@ -6,6 +6,7 @@ import * as argon2 from "argon2";
 import { hashRefreshToken, generateRefreshToken } from "../auth/refreshToken";
 import { signAccessToken } from "../auth/jwt";
 import { env } from "../config/env";
+import { MailerClient } from "../clients/mailer.client";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -68,6 +69,8 @@ export const AuthController = {
         email: email,
         passwordHash: passwordHash,
       });
+      // Not awaited: the welcome e-mail must not slow down or fail the registration.
+      void MailerClient.welcome(createdUser);
       return res.status(201).json({
         id: createdUser.id,
         username: createdUser.username,
