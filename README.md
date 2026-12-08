@@ -24,10 +24,11 @@ Web běží na **https://3-125-15-78.sslip.io** (dočasná adresa, dokud nemáme
 ## Co kde leží
 
 ```
-services/                         backend: tři mikroslužby (npm workspaces)
+services/                         backend: tři mikroslužby + mailer (npm workspaces)
 ├── identity/                     uživatelé, přihlášení, role
 ├── catalog/                      assety, tagy, soubory v S3
 ├── community/                    recenze, kolekce, reporty
+├── mailer/                       e-maily (reporty, uvítání); běží zvlášť na VPS, viz services/mailer/README.md
 └── Dockerfile                    jeden Dockerfile pro všechny služby
     každá služba:
     ├── prisma/schema.prisma      schéma její databáze
@@ -448,8 +449,9 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 
 ### E-maily (reporty a uvítání)
 
-E-maily posílá samostatná služba **mailer** na našem VPS (repozitář
-[assetStore-mailer](https://github.com/Unicorn-University-Team/assetStore-mailer), `https://notify-assetstore.fellor-horo.org`).
+E-maily posílá samostatná služba **mailer** na našem VPS (`https://notify-assetstore.fellor-horo.org`). Její kód je
+v [`services/mailer`](services/mailer/README.md), nasazení (k3s, ArgoCD) zůstává v repozitáři
+[assetStore-mailer](https://github.com/Unicorn-University-Team/assetStore-mailer).
 Když se report změní, community po uložení zjistí adresy u identity (`GET /internal/contacts`) a pošle mailerovi
 událost i s příjemci; po registraci pošle identity uvítací událost `userRegistered` (`POST /v1/events`, hlavička `Authorization: Bearer <MAILER_API_KEY>`). Mailer je uloží do
 své fronty a odešle přes SMTP (Amazon SES, odesílatel `support@fellor-horo.org`).
@@ -468,10 +470,10 @@ své fronty a odešle přes SMTP (Amazon SES, odesílatel `support@fellor-horo.o
   pak chybu jen zapíše do logu. Stejnou událost
   mailer podruhé neuloží, takže opakování nikdy nepošle e-mail dvakrát.
 - **Nastavení community a identity:** `MAILER_URL` a `MAILER_API_KEY`. Prázdné kterékoli = e-maily vypnuté, reporty
-  i registrace fungují stejně. Klíč je na VPS v secretu `mailer-env` (návod v README maileru).
+  i registrace fungují stejně. Klíč je na VPS v secretu `mailer-env` (návod v repozitáři assetStore-mailer).
 - **Spam:** odesílatel zatím nemá reputaci, e-maily můžou skončit ve spamu. Proto každý e-mail končí prosbou
   označit ho jako „Not spam“ a frontend po odeslání reportu připomene, ať uživatel spam zkontroluje.
-- Fronta, opakování a stav odeslaných e-mailů jsou popsané v README maileru.
+- Fronta, opakování a stav odeslaných e-mailů jsou popsané v [`services/mailer/README.md`](services/mailer/README.md).
 
 ## Recenze
 
@@ -809,8 +811,8 @@ v PR jako zelená nebo červená značka; pro veřejný repozitář je to zdarma
 
 | Úloha | Co kontroluje |
 |---|---|
-| Service (identity / catalog / community) | pro každou službu zvlášť: `npm ci`, platné schéma Prismy, migrace projdou na prázdné databázi, **schéma a migrace sedí**, `typecheck`, **testy** (`npm test`), `build` |
-| Backend | souhrn: zelený, jen když prošly všechny tři služby (tuhle kontrolu vyžaduje pravidlo pro `main`) |
+| Service (identity / catalog / community / mailer) | pro každou službu zvlášť: `npm ci`, platné schéma Prismy, migrace projdou na prázdné databázi, **schéma a migrace sedí**, `typecheck`, **testy** (`npm test`), `build` |
+| Backend | souhrn: zelený, jen když prošly všechny služby (tuhle kontrolu vyžaduje pravidlo pro `main`) |
 | Frontend | `npm ci`, `lint` (i varování jsou chyba), `build` |
 | Docker images | sestaví obrazy všech tří služeb i frontendu stejně jako při nasazení |
 | Deploy | jen po mergi do `main` a jen když jsou všechny kontroly výše zelené: nasadí na server (viz [Nasazení](#nasazení)) |
