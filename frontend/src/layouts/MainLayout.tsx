@@ -26,29 +26,13 @@ function OpenReportCount() {
   return <span className="header-badge" aria-label={`${open} open`}><LiveCount value={open} /></span>
 }
 
-function HeaderAccount() {
-  const { user, status, logout } = useAuth()
-  const [busy, setBusy] = useState(false)
+function initial(username: string): string {
+  const first = Array.from(username.trim())[0]
+  return first ? first.toLocaleUpperCase() : '?'
+}
 
-  async function onLogout() {
-    setBusy(true)
-    try {
-      await logout()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (status === 'loading') return <span className="header-account" />
-  if (!user) return <Link className="header-login" to="/login">Log in</Link>
-
-  return (
-    <div className="header-account">
-      {user.role === 'ADMIN' && <Link className="header-login" to="/admin/reports">Reports<OpenReportCount /></Link>}
-      <span className="header-username">{user.username}</span>
-      <button className="header-login" type="button" onClick={() => { void onLogout() }} disabled={busy}>Log out</button>
-    </div>
-  )
+function navClass({ isActive }: { isActive: boolean }) {
+  return isActive ? 'active' : undefined
 }
 
 function HeaderWorkspaceMenu() {
@@ -57,6 +41,7 @@ function HeaderWorkspaceMenu() {
   const menuRef = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const open = menuPath === pathname
+  const inWorkspace = pathname === '/my' || pathname.startsWith('/my/')
 
   useEffect(() => {
     if (!open) return
@@ -78,7 +63,7 @@ function HeaderWorkspaceMenu() {
     <div className="header-workspace" ref={menuRef}>
       <button
         type="button"
-        className="header-workspace-button"
+        className={`header-workspace-button${inWorkspace ? ' is-current' : ''}`}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setMenuPath(open ? null : pathname)}
@@ -89,166 +74,77 @@ function HeaderWorkspaceMenu() {
       </button>
       {open && (
         <div className="workspace-menu-panel" id={menuId}>
-          <NavLink to="/my/assets" end className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>My assets</NavLink>
-          <NavLink to="/my/assets/new" className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>New asset</NavLink>
-          <NavLink to="/my/collections" className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>My collections</NavLink>
+          <NavLink to="/my/assets" end className={navClass} onClick={() => setMenuPath(null)}>My assets</NavLink>
+          <NavLink to="/my/assets/new" className={navClass} onClick={() => setMenuPath(null)}>New asset</NavLink>
+          <NavLink to="/my/collections" className={navClass} onClick={() => setMenuPath(null)}>My collections</NavLink>
         </div>
       )}
     </div>
   )
 }
 
+// One header for every page, so the account controls never move: the search (or a spacer) in the middle, then
+// the admin links, My workspace next to the user, and Log out on the right (Publish and Log in for guests).
 function SiteHeader() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { user, status } = useAuth()
-  // The catalogue has its own search field; a second one in the header would do the same thing.
-  const isCatalog = pathname === '/'
+  const { user, status, logout } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const isAdmin = user?.role === 'ADMIN'
+  const inAdmin = isAdmin && (pathname === '/admin' || pathname.startsWith('/admin/'))
+  const inWorkspace = pathname === '/my' || pathname.startsWith('/my/')
+  // The catalogue has its own search field; the workspace and admin pages search nothing in the catalogue.
+  const showSearch = pathname !== '/' && !inWorkspace && !inAdmin
 
   function searchAssets(value: string) {
     // Clearing the field (×) on another page only empties it, it does not leave the page.
     if (value) navigate(`/?search=${encodeURIComponent(value)}`)
   }
 
+  async function onLogout() {
+    setBusy(true)
+    try {
+      await logout()
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" to="/" aria-label="assetStore home">
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>assetStore</span>
         </Link>
-        {isCatalog ? <span className="header-spacer" /> : <SearchBar value="" onSearch={searchAssets} />}
-        {/* On a phone the label is short ("Publish" / "Workspace") so the account links still fit on the first row. */}
-        {status === 'ready' && user ? <HeaderWorkspaceMenu /> : (
-          <Link className="header-publish" to="/my/assets/new">Publish<span className="header-publish-more"> an asset</span></Link>
+        {inAdmin && <span className="admin-badge">Admin</span>}
+        {showSearch ? <SearchBar value="" onSearch={searchAssets} /> : <span className="header-spacer" />}
+        {status === 'loading' ? <span className="header-account" /> : user ? (
+          <>
+            <div className="header-account">
+              {isAdmin && (
+                <nav className="header-admin-nav" aria-label="Admin sections">
+                  <NavLink className={navClass} to="/admin/reports">Reports<OpenReportCount /></NavLink>
+                  <NavLink className={navClass} to="/admin/users" aria-label="Suspended users">
+                    <span className="header-admin-long">Suspended users</span>
+                    <span className="header-admin-short" aria-hidden="true">Users</span>
+                  </NavLink>
+                </nav>
+              )}
+              <HeaderWorkspaceMenu />
+              <span className="header-user">
+                <span className="header-avatar" aria-hidden="true">{initial(user.username)}</span>
+                <span className="header-user-name">{user.username}</span>
+              </span>
+              <button className="header-login" type="button" onClick={() => { void onLogout() }} disabled={busy}>Log out</button>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* On a phone only "Publish": with the login link it still fits on the first row. */}
+            <Link className="header-publish" to="/my/assets/new">Publish<span className="header-publish-more"> an asset</span></Link>
+            <Link className="header-login" to="/login">Log in</Link>
+          </>
         )}
-        <HeaderAccount />
-      </div>
-    </header>
-  )
-}
-
-function initial(username: string): string {
-  const first = Array.from(username.trim())[0]
-  return first ? first.toLocaleUpperCase() : '?'
-}
-
-function WorkspaceHeader() {
-  const { user, status, logout } = useAuth()
-  const [menuPath, setMenuPath] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const menuId = useId()
-  const menuRef = useRef<HTMLDivElement>(null)
-  const { pathname } = useLocation()
-  const open = menuPath === pathname
-
-  useEffect(() => {
-    if (!open) return
-    function onPointer(event: MouseEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuPath(null)
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuPath(null)
-    }
-    document.addEventListener('mousedown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  async function onLogout() {
-    setBusy(true)
-    try {
-      await logout()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Link className="brand" to="/" aria-label="assetStore home">
-          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>assetStore</span>
-        </Link>
-        <div className="header-account workspace-tools">
-          <div className="workspace-menu" ref={menuRef}>
-            <button
-              type="button"
-              className="workspace-menu-button"
-              aria-expanded={open}
-              aria-controls={menuId}
-              onClick={() => setMenuPath(open ? null : pathname)}
-            >
-              My workspace
-              <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
-            {open && (
-              <div className="workspace-menu-panel" id={menuId}>
-                <NavLink to="/my/assets" end className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>My assets</NavLink>
-                <NavLink to="/my/assets/new" className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>New asset</NavLink>
-                <NavLink to="/my/collections" className={({ isActive }) => isActive ? 'active' : undefined} onClick={() => setMenuPath(null)}>My collections</NavLink>
-                <NavLink to="/" end onClick={() => setMenuPath(null)}>Catalogue</NavLink>
-                <div className="menu-sep" />
-                <button type="button" onClick={() => { void onLogout() }} disabled={busy}>Log out</button>
-              </div>
-            )}
-          </div>
-          {status !== 'loading' && user && (
-            <span className="header-user">
-              <span className="header-avatar" aria-hidden="true">{initial(user.username)}</span>
-              <span className="header-user-name">{user.username}</span>
-            </span>
-          )}
-        </div>
-      </div>
-    </header>
-  )
-}
-
-const ADMIN_LINKS = [
-  { to: '/admin/reports', label: 'Reports', showOpenCount: true },
-  { to: '/admin/users', label: 'Suspended users', showOpenCount: false },
-]
-
-function AdminHeader() {
-  const { user, status, logout } = useAuth()
-  const [busy, setBusy] = useState(false)
-
-  async function onLogout() {
-    setBusy(true)
-    try {
-      await logout()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <header className="site-header">
-      <div className="header-inner admin-header">
-        <Link className="brand" to="/" aria-label="assetStore home">
-          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>assetStore</span>
-        </Link>
-        <span className="admin-badge">Admin</span>
-        <nav className="admin-nav" aria-label="Admin sections">
-          {ADMIN_LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => isActive ? 'active' : undefined}>
-              {link.label}
-              {link.showOpenCount && <OpenReportCount />}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="header-account">
-          {status !== 'loading' && user && (
-            <span className="header-user">
-              <span className="header-avatar" aria-hidden="true">{initial(user.username)}</span>
-              <span className="header-user-name">{user.username}</span>
-            </span>
-          )}
-          <button className="header-login" type="button" onClick={() => { void onLogout() }} disabled={busy}>Log out</button>
-        </div>
       </div>
     </header>
   )
@@ -266,18 +162,11 @@ function SiteFooter() {
 
 export default function MainLayout() {
   const { pathname } = useLocation()
-  const { user } = useAuth()
   const isAuthPage = pathname === '/login' || pathname === '/register'
-  const isWorkspace = pathname === '/my' || pathname.startsWith('/my/')
-  const isAdminSection = (pathname === '/admin' || pathname.startsWith('/admin/')) && user?.role === 'ADMIN'
-
-  let header = <SiteHeader />
-  if (isWorkspace) header = <WorkspaceHeader />
-  else if (isAdminSection) header = <AdminHeader />
 
   return (
     <div className="app-shell">
-      {!isAuthPage && header}
+      {!isAuthPage && <SiteHeader />}
       <PageErrorBoundary key={pathname}>
         <Outlet />
       </PageErrorBoundary>
