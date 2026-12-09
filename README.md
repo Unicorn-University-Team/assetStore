@@ -76,13 +76,13 @@ Backend jsou tři samostatné služby. Každá má **vlastní databázi** a do c
 
 | Služba | Data | Požadavky (spec) | Veřejné cesty | Lokální port |
 |---|---|---|---|---|
-| **identity** | uživatelé, session, porušení pravidel | AUTH-1…3, ADM-1, ADM-2 | `/api/auth/*`, `/api/users/*` | 3001 |
+| **identity** | uživatelé, session, porušení pravidel | AUTH-1…3, ADM-1, ADM-2 | `/api/auth/*`, `/api/users/*`, `/api/audit-log` | 3001 |
 | **catalog** | assety, tagy, soubory v S3 | AST-1…7, TAG-1…2 | `/api/assets/*`, `/api/tags/*` | 3002 |
 | **community** | recenze, kolekce, reporty | REV-1…3, COL-1…2, REP-1…3 | `/api/assets/:id/reviews`, `/api/assets/:id/reports`, `/api/collections/*`, `/api/reports/*` (`/api/reviews/*` má v gateway rezervováno, endpointy zatím nemá) | 3003 |
 
 ```
 prohlížeč ──▶ Caddy (API gateway, HTTPS)
-               ├── /api/auth, /api/users                     ──▶ identity  ──▶ databáze identity
+               ├── /api/auth, /api/users, /api/audit-log     ──▶ identity  ──▶ databáze identity
                ├── /api/assets/:id/reviews|reports,
                │   /api/reviews, /api/collections, /api/reports ──▶ community ──▶ databáze community
                ├── /api/assets, /api/tags                     ──▶ catalog   ──▶ databáze catalog + S3
@@ -530,6 +530,7 @@ Registraci a přihlášení dělá služba identity:
 | `GET` | `/api/users?status=&pageIndex=&pageSize=` | jen admin (AM `user/list`, US-8): stránka účtů, `status` = `active` nebo `suspended` (zablokovaní uživatelé, nejnovější zablokování první), jinak **400**: `{ itemList: [{ id, username, email, role, status, confirmedViolations, suspendedAt, createdAt }], pageInfo }`; bez přihlášení **401**, uživatel **403** |
 | `GET` | `/api/users/:id` | jen admin (AM `user/get`): jeden účet se stejnými poli, neznámé id **404**; historii porušení vrací `GET /api/reports?status=resolved&assetOwnerId=` |
 | `DELETE` | `/api/users/:id` | jen admin (AM `user/delete`, US-8): smaže **zablokovaný** účet i s jeho obsahem → **204**. Nejdřív community smaže jeho recenze, kolekce a jeho reporty `open` a k jeho assetům recenze, položky kolekcí a reporty `open`/`rejected` (`resolved` zůstanou s `assetId: null`), pak catalog jeho assety se soubory v S3, nakonec identity účet (i sessions) a do audit logu zapíše `userDeleted` (id účtu a admina) v jedné transakci. Neznámé id **404**, admin **403**, aktivní účet **409**; když catalog nebo community selže, **503/502** a účet zůstane zablokovaný — smazání jde zopakovat |
+| `GET` | `/api/audit-log?limit=&cursor=&action=&objectType=&objectId=&actorId=` | jen admin: audit log všech služeb dohromady, nejnovější první (viz [Audit log](#audit-log)): `{ itemList: [{ id, service, action, objectType, objectId, actorId, actorName, changes, createdAt }], pageInfo: { limit, nextCursor } }`; `limit` 1–100 (výchozí 50), další stránka = `cursor` z `nextCursor` (`null` = konec), špatný parametr **400**; bez přihlášení **401**, uživatel **403**; když catalog nebo community neodpoví, **503/502** (admin nedostane log s tichou dírou) |
 
 **Porušení pravidel (US-6, AM `user/addViolation`):** každý přijatý report vlastníkovi assetu přidá jedno potvrzené
 porušení (`confirmedViolations`). Report se počítá jen jednou: tabulka `user_violation` má klíč `report_id`. U pátého
@@ -620,6 +621,7 @@ community ──GET /internal/assets/:id/exists──▶ catalog ──▶ datab
 | community | `DELETE /internal/assets/:assetId` | `{ "reviews", "collectionLinks", "reports", "keptReports" }` (počty): smaže recenze, položky kolekcí a reporty `open` a `rejected` assetu; reporty `resolved` zůstanou jako historie s `assetId: null` | catalog (smazání assetu, US-3) |
 | catalog | `GET /internal/users/:userId/assets` | `{ "assetIds": [...] }` všech assetů uživatele | identity (smazání uživatele, US-8) |
 | community | `DELETE /internal/users/:userId` `{ assetIds }` | `{ "reviews", "collections", "reports", "assets": { ... } }` (počty): smaže recenze, kolekce a reporty `open` uživatele a obsah zadaných assetů jako `DELETE /internal/assets/:assetId` | identity (smazání uživatele, US-8) |
+| catalog, community, identity | `GET /internal/audit-log?limit=&cursor=&action=&objectType=&objectId=&actorId=` | `{ "itemList": [{ "id", "service", "action", "objectType", "objectId", "actorId", "changes", "createdAt" }] }`: vlastní záznamy audit logu služby, nejnovější první, jedna stránka | identity (`GET /api/audit-log` je spojí pro admina) |
 | identity | `GET /internal/contacts?ids=<id>,<id>` (nejvýš 100) nebo `?role=ADMIN` | `{ "itemList": [{ "id", "username", "email" }] }`, neznámá id chybí | community (adresy pro e-maily o reportech) |
 | catalog | `DELETE /internal/users/:userId/assets` | `{ "assetIds": [...] }`: smaže assety uživatele (bez audit logu), pak jejich soubory a náhledy v S3 (chyba S3 jen do logu) | identity (smazání uživatele, US-8) |
 
@@ -655,8 +657,8 @@ a recenze (`CatalogClient.assetSummaries`): když catalog neběží, vrátí jej
 
 ## Audit log
 
-Záznam důležitých akcí: kdo co udělal, s jakým objektem a kdy. Slouží k řešení sporů, v aplikaci se nezobrazuje.
-Záznamy se nikdy nemění ani nemažou.
+Záznam důležitých akcí: kdo co udělal, s jakým objektem a kdy. Slouží k řešení sporů. Čte ho jen admin přes
+`GET /api/audit-log` (viz [Čtení audit logu](#čtení-audit-logu)). Záznamy se nikdy nemění ani nemažou.
 
 Každá služba má vlastní tabulku `audit_log` a model `src/models/audit-log.model.ts`. Model `AuditLog` je ve všech
 třech `schema.prisma` stejný a tak má zůstat.
@@ -670,8 +672,8 @@ třech `schema.prisma` stejný a tak má zůstat.
 Sloupce: `actorId` (kdo akci provedl), `action`, `objectType` (`asset`, `report`, `user`), `objectId`, `changes`
 a `createdAt`. `changes` je jen u `assetUpdated`, obsahuje změněná pole: `{ "name": { "old": "…", "new": "…" } }`.
 `actorId` je id přihlášeného uživatele (`sub` z access tokenu), u reportů a `userDeleted` id admina. Starší záznamy
-v catalogu (před 10. listopadem 2026) ho mají prázdný. Čas `createdAt` je v UTC. Záznamy jsou jen v databázi
-každé služby, v aplikaci ani přes API se zobrazit nedají.
+v catalogu (před 10. listopadem 2026) ho mají prázdný. Čas `createdAt` je v UTC. Záznamy jsou v databázi
+každé služby; dohromady je spojuje identity (níže).
 
 Pravidla:
 
@@ -691,6 +693,33 @@ return prisma.$transaction(async (tx) => {
 Uvnitř transakce používat jen `tx`, ne `prisma`, jinak dotaz proběhne mimo transakci. Soubory v S3 a volání jiných
 služeb se s transakcí nevrátí. Při chybě se uklízejí ručně, vzorem jsou `create` a `remove` v
 `services/catalog/src/controllers/asset.controller.ts`.
+
+### Čtení audit logu
+
+Každá služba má audit log ve vlastní databázi a do cizí databáze se nesahá (viz [Komunikace mezi službami](#komunikace-mezi-službami)),
+proto čtení jde přes **identity**, která už vlastní účty a role:
+
+```
+admin ──GET /api/audit-log──▶ identity ──GET /internal/audit-log──▶ catalog
+                                 │      ──GET /internal/audit-log──▶ community
+                                 └─ vlastní záznamy (userDeleted) + jména adminů, spojí a seřadí
+```
+
+- **Jen admin** (`requireRole('ADMIN')`): bez přihlášení **401**, běžný uživatel **403**.
+- **Řazení a stránkování:** od nejnovějšího. Každá služba vrátí nejvýš `limit` záznamů starších než `cursor`, identity
+  je spojí (`createdAt`, při shodě `id`) a vezme prvních `limit`. `cursor` je neprůhlivý řetězec z `nextCursor`
+  předchozí stránky; `nextCursor: null` = konec. Stránkování tak drží i při nových záznamech.
+- **Filtry:** `action` (např. `reportResolved`), `objectType` (`asset`, `report`, `user`), `objectId`, `actorId`.
+- **`service`** v záznamu říká, ze které databáze přišel (`identity`, `catalog`, `community`). **`actorName`** je
+  uživatelské jméno aktéra, `null` když účet už neexistuje (`userDeleted`) nebo aktér není znám (starší záznamy catalogu).
+- **Výpadek služby = chyba, ne díra.** Když catalog nebo community neodpoví, je odpověď **503/502**; admin tak nikdy
+  nevidí neúplný log, který by vypadal jako úplný.
+- Kód: `services/identity/src/controllers/audit-log.controller.ts`, čtení v `AuditLogModel.list` každé služby,
+  společné čtení parametrů v `packages/shared/src/auditLog.ts`.
+
+```bash
+curl -b cookies.txt 'https://<web>/api/audit-log?limit=20&action=reportResolved'
+```
 
 ## Pravidla pro routy: frontend × backend
 

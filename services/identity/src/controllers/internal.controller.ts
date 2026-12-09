@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
-import { HttpError } from "@assetstore/shared";
+import { HttpError, parseAuditLogQuery } from "@assetstore/shared";
+import { AuditLogModel } from "../models/audit-log.model";
 import { UserModel } from "../models/user.model";
 import { toAccountView } from "./user.controller";
 
@@ -8,6 +9,12 @@ const MAX_IDS = 100;
 
 // Answers for other services (catalog...), not for the browser. See src/routes/internal.routes.ts.
 export const InternalController = {
+  // GET /internal/audit-log?limit=&cursor=&action=&objectType=&objectId=&actorId= -> { itemList }: this service's own
+  // audit entries, newest first (README, Audit log). Identity merges them for the admin.
+  async auditLog(req: Request, res: Response) {
+    res.json({ itemList: await AuditLogModel.list(parseAuditLogQuery(req.query)) });
+  },
+
   // GET /internal/users?ids=<id>,<id> -> { itemList: [{ id, username, status }] }. Unknown ids are left out.
   // Catalog uses it to show who uploaded an asset (ownerName); community also checks that the author of a report is
   // not suspended (status ACTIVE or SUSPENDED, AM report/create step 3).
