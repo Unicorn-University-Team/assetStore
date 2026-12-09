@@ -69,6 +69,7 @@ vitest.config.mts                 společné nastavení Vitestu pro testy služe
 | `/my/assets`, `/my/assets/new`, `/my/assets/:id/edit` | moje assety, publikace, úprava | přihlášený |
 | `/my/collections`, `/my/collections/:id` | moje kolekce a detail kolekce | přihlášený |
 | `/admin/reports`, `/admin/reports/:id` | moderace reportů | admin |
+| `/admin/audit-log` | audit log všech služeb: filtr podle akce a objektu, „Load more“ (kurzor) | admin |
 
 ## Architektura: mikroslužby
 
@@ -714,6 +715,8 @@ admin ──GET /api/audit-log──▶ identity ──GET /internal/audit-log�
   uživatelské jméno aktéra, `null` když účet už neexistuje (`userDeleted`) nebo aktér není znám (starší záznamy catalogu).
 - **Výpadek služby = chyba, ne díra.** Když catalog nebo community neodpoví, je odpověď **503/502**; admin tak nikdy
   nevidí neúplný log, který by vypadal jako úplný.
+- **Stránka:** `/admin/audit-log` (odkaz „Audit log“ v hlavičce admina, `frontend/src/pages/AdminAuditLogPage.tsx`):
+  tabulka s filtrem akce a objektu, starší záznamy se dočítají tlačítkem „Load more“.
 - Kód: `services/identity/src/controllers/audit-log.controller.ts`, čtení v `AuditLogModel.list` každé služby,
   společné čtení parametrů v `packages/shared/src/auditLog.ts`.
 
