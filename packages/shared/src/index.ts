@@ -10,3 +10,7 @@ export { mailerTries, sendMailerEvent, type MailerEventOptions } from './mailer'
 export { verifyAccessToken, type PublicKey } from './auth/jwt';
 export { requireAuth } from './auth/requireAuth';
 export { requireRole } from './auth/requireRole';
+export {
+  AUDIT_LOG_DEFAULT_LIMIT, AUDIT_LOG_MAX_LIMIT, auditLogQueryString, compareAuditLogItems, encodeAuditCursor,
+  parseAuditLogQuery, type AuditCursor, type AuditLogItem, type AuditLogQuery,
+} from './auditLog';

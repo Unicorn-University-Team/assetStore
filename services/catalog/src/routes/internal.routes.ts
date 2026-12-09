@@ -5,6 +5,7 @@ import { InternalController } from '../controllers/internal.controller';
 // requireInternalKey in front of them.
 export const internalRoutes = Router();
 
+internalRoutes.get('/audit-log', InternalController.auditLog);
 internalRoutes.get('/assets', InternalController.summaries);
 internalRoutes.get('/assets/:id/exists', InternalController.assetExists);
 internalRoutes.get('/users/:userId/assets', InternalController.ownerAssetIds);

@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
         '/api/health/identity': health(identity),
         '/api/health/catalog': health(catalog),
         '/api/health/community': health(community),
-        '^/api/(auth|users)([/?]|$)': identity,
+        '^/api/(auth|users|audit-log)([/?]|$)': identity,
         '^/api/assets/[^/]+/(reviews|reports)([/?]|$)': community,
         '^/api/(reviews|collections|reports)([/?]|$)': community,
         '^/api/(assets|tags)([/?]|$)': catalog,

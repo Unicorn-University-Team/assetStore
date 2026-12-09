@@ -23,8 +23,8 @@
 		reverse_proxy community:3000
 	}
 
-	# identity: accounts, login, roles
-	@identity path /api/auth /api/auth/* /api/users /api/users/*
+	# identity: accounts, login, roles, audit log (merged from all services)
+	@identity path /api/auth /api/auth/* /api/users /api/users/* /api/audit-log
 	handle @identity {
 		reverse_proxy identity:3000
 	}
