@@ -443,3 +443,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .collection-asset-open { font-size: 0; }
   .collection-asset-open::after { content: '↗'; font-size: 16px; }
 }
+
+.audit-filters { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+.audit-filters label { display: flex; flex-direction: column; gap: 5px; color: #777; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.audit-filters select { min-width: 170px; height: 36px; padding: 0 12px; border: 1px solid #e0e0e0; border-radius: 8px; color: #111; background: #fff; font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.audit-changes { margin: 0; padding: 0; list-style: none; font-size: 11px; overflow-wrap: anywhere; }
+.audit-more { display: flex; justify-content: center; margin-top: 18px; }
+.admin-table .muted { color: #999; font-size: 11px; }
+.admin-table code { font-size: 11px; }

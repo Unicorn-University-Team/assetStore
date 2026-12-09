@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireAdmin } from './auth/RequireAdmin'
 import { RequireAuth } from './auth/RequireAuth'
 import MainLayout from './layouts/MainLayout'
+import AdminAuditLogPage from './pages/AdminAuditLogPage'
 import AdminReportsPage from './pages/AdminReportsPage'
 import AdminUserPage from './pages/AdminUserPage'
 import AdminUsersPage from './pages/AdminUsersPage'
@@ -44,6 +45,7 @@ export default function App() {
                 <Route path="admin/reports/:id" element={<ReportDetailPage />} />
                 <Route path="admin/users" element={<AdminUsersPage />} />
                 <Route path="admin/users/:id" element={<AdminUserPage />} />
+                <Route path="admin/audit-log" element={<AdminAuditLogPage />} />
                 <Route path="admin/*" element={<NotFoundPage />} />
               </Route>
             </Route>

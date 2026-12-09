@@ -128,6 +128,7 @@ function SiteHeader() {
                     <span className="header-admin-long">Suspended users</span>
                     <span className="header-admin-short" aria-hidden="true">Users</span>
                   </NavLink>
+                  <NavLink className={navClass} to="/admin/audit-log">Audit log</NavLink>
                 </nav>
               )}
               <HeaderWorkspaceMenu />
