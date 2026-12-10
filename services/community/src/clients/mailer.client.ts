@@ -12,7 +12,8 @@ export { mailerTries } from '@assetstore/shared';
 // Who gets an e-mail about this change (README, E-maily (reporty a uvítání)). The mailer keeps no users, so the addresses
 // come from identity here.
 async function recipientsFor(type: ReportEventType, report: Report) {
-  const ids = type === 'reportResolved' ? [report.authorId, report.assetOwnerId] : [report.authorId];
+  const notifyOwner = type === 'reportResolved' || type === 'reportRejected'
+  const ids = notifyOwner ? [report.authorId, report.assetOwnerId] : [report.authorId];
   const [users, admins] = await Promise.all([
     IdentityClient.contacts(ids),
     type === 'reportCreated' ? IdentityClient.admins() : Promise.resolve([] as Contact[]),
@@ -20,7 +21,7 @@ async function recipientsFor(type: ReportEventType, report: Report) {
   const byId = new Map(users.map((user) => [user.id, user]));
   const people: [Contact | undefined, Role][] = [
     [byId.get(report.authorId), 'author'],
-    ...(type === 'reportResolved' ? [[byId.get(report.assetOwnerId), 'owner'] as [Contact | undefined, Role]] : []),
+    ...(notifyOwner ? [[byId.get(report.assetOwnerId), 'owner'] as [Contact | undefined, Role]] : []),
     ...admins.map((admin) => [admin, 'admin'] as [Contact, Role]),
   ];
   // A deleted user has no contact any more.

@@ -464,6 +464,7 @@ své fronty a odešle přes SMTP (Amazon SES, odesílatel `support@fellor-horo.o
 | `reportResolved` (US-6) | autorovi | report byl přijat |
 | `reportResolved` (US-6) | vlastníkovi assetu | porušení bylo potvrzeno, kolik má potvrzených porušení z 5, případně že je účet zablokovaný |
 | `reportRejected` (US-7) | autorovi | report byl zamítnut, asset zůstává |
+| `reportRejected` (US-7) | vlastníkovi assetu | report na jeho asset byl zamítnut, asset zůstává dostupný |
 | `userRegistered` | novému uživateli | uvítání „Welcome on board!“ a odkaz na web |
 
 - **Report ani registrace nikdy nečekají na e-mail.** Obě služby volají mailer na pozadí přes společné
