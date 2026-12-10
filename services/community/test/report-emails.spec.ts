@@ -78,7 +78,7 @@ describe('E-mails about reports: community -> identity (addresses) -> mailer', (
     });
   });
 
-  it('TC-MAIL-02: an accepted report carries the owner and the violation count; a rejected one only the author', async () => {
+  it('TC-MAIL-02: an accepted report carries the owner and the violation count; a rejected one the author and the owner', async () => {
     await MailerClient.reportChanged('reportResolved', report(), { status: 'ACTIVE', confirmedViolations: 2 });
     expect(received[0]?.body).toMatchObject({
       type: 'reportResolved',
@@ -86,13 +86,17 @@ describe('E-mails about reports: community -> identity (addresses) -> mailer', (
       recipients: [{ userId: authorId, role: 'author' }, { userId: ownerId, role: 'owner' }],
     });
     await MailerClient.reportChanged('reportRejected', report());
-    expect(received[1]?.body).toMatchObject({ type: 'reportRejected', recipients: [{ userId: authorId, role: 'author' }] });
+    expect(received[1]?.body).toMatchObject({
+      type: 'reportRejected',
+      recipients: [{ userId: authorId, role: 'author' }, { userId: ownerId, role: 'owner' }],
+    });
+    expect(received[1]?.body).not.toHaveProperty('assetOwner');
   });
 
-  it('TC-MAIL-03: a deleted author is left out', async () => {
+  it('TC-MAIL-03: a deleted author is left out, the owner still gets the e-mail', async () => {
     identityDb.user.rows.splice(identityDb.user.rows.findIndex((row) => row.id === authorId), 1);
     await MailerClient.reportChanged('reportRejected', report());
-    expect(received[0]?.body).toMatchObject({ recipients: [] });
+    expect(received[0]?.body).toMatchObject({ recipients: [{ userId: ownerId, role: 'owner' }] });
   });
 
   it('TC-MAIL-04: the report never fails because of e-mails: mailer down, mailer refusing, or e-mails off', async () => {
