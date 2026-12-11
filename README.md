@@ -428,8 +428,8 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 | Metoda | Cesta | Kdo | Co dělá |
 |---|---|---|---|
 | `POST` | `/api/assets/:id/reports` | přihlášený | US-5: `{ reason }` → **201** report; zablokovaný uživatel (`SUSPENDED`) → **403** |
-| `GET` | `/api/reports?status=&assetOwnerId=&pageIndex=&pageSize=` | admin | seznam od nejnovějších; `status` `open` (výchozí), `resolved`, `rejected` nebo `all`; `assetOwnerId` (nepovinné, UUID) = jen reporty na assety tohoto vlastníka; stránky jako u assetů: `{ itemList, pageInfo }` |
-| `GET` | `/api/reports/:id` | admin | jeden report |
+| `GET` | `/api/reports?status=&assetOwnerId=&pageIndex=&pageSize=` | admin | seznam od nejnovějších; `status` `open` (výchozí), `resolved`, `rejected` nebo `all`; `assetOwnerId` (nepovinné, UUID) = jen reporty na assety tohoto vlastníka; stránky jako u assetů: `{ itemList, pageInfo }`; každý report navíc `assetOwnerName` a `authorName` od identity (v AM `report/list` nejsou, ukazuje je tabulka v adminu; identity neodpoví → `null`, seznam funguje dál) |
+| `GET` | `/api/reports/:id` | admin | jeden report (AM `report/get`) + `assetOwnerName`, `authorName`, `assetOwnerStatus` (`ACTIVE`/`SUSPENDED`, smazaný vlastník `null`) od identity a `assetExists` od catalogu; identity nebo catalog neodpoví **503** |
 | `POST` | `/api/reports/:id/accept` | admin | US-6 (AM `report/accept`): přijetí, `open` → `resolved`, vlastníkovi assetu přibude potvrzené porušení (identity `user/addViolation`, při pátém se zablokuje), zapíše `reportResolved` do audit logu. Odpověď = report + `assetOwnerStatus`, `assetOwnerConfirmedViolations`. Rozhodnutý report **409**, identity neodpoví **503** (report zůstane `open`); když se nepovede uložit report, porušení se vezme zpět (`user/removeViolation`). Asset ani vlastník se nemažou, to je další krok admina |
 | `POST` | `/api/reports/:id/deny` | admin | US-7 (AM `report/deny`): zamítnutí, `open` → `rejected`, zapíše `reportRejected` do audit logu |
 
