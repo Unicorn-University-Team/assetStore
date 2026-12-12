@@ -11,7 +11,7 @@ import {
   type ReportReason,
   type ReportStatus,
 } from '../models/report.model';
-import { toReportView, type ReportNames } from '../views/report.view';
+import { toNamedReportView, toReportView, type ReportNames } from '../views/report.view';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_PAGE_SIZE = 20;
@@ -61,7 +61,7 @@ async function findReport(id: string): Promise<Report> {
 // User names from identity, one call for all the reports. The asset name is stored in the report itself.
 async function namesFor(reports: Report[]): Promise<ReportNames> {
   const users = await IdentityClient.usernames(
-    reports.flatMap((report) => [report.authorId, report.assetOwnerId, report.decidedById]),
+    reports.flatMap((report) => [report.authorId, report.assetOwnerId]),
   );
   return { users };
 }
@@ -106,13 +106,22 @@ export const ReportController = {
     const { items, total } = await ReportModel.findPage({ status, assetOwnerId, pageIndex, pageSize });
     const names = await namesFor(items);
 
-    res.json({ itemList: items.map((report) => toReportView(report, names)), pageInfo: { pageIndex, pageSize, total } });
+    res.json({ itemList: items.map((report) => toNamedReportView(report, names)), pageInfo: { pageIndex, pageSize, total } });
   },
 
   // GET /api/reports/:id (admin)
+  // AM report/get: also the names and status of the asset owner (identity, step 3) and whether the asset still exists
+  // (catalog, step 4), so the page can offer the follow-up actions. Unlike the names, the status and assetExists
+  // decide what the admin may do, so a failure of identity or catalog is an error (AM identityCallFailed /
+  // catalogCallFailed, 503/502 from callService).
   async getById(req: Request<{ id: string }>, res: Response) {
     const report = await findReport(req.params.id);
-    res.json(toReportView(report, await namesFor([report])));
+    const [names, assetOwnerStatus, assetExists] = await Promise.all([
+      namesFor([report]),
+      report.assetOwnerId ? IdentityClient.status(report.assetOwnerId) : Promise.resolve(null),
+      report.assetId ? CatalogClient.assetExists(report.assetId) : Promise.resolve(false),
+    ]);
+    res.json({ ...toNamedReportView(report, names), assetExists, assetOwnerStatus });
   },
 
   // US-6, AM report/accept, POST /api/reports/:id/accept (admin): open -> resolved and one confirmed violation of the
