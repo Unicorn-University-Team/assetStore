@@ -217,7 +217,7 @@ describe.skipIf(!databaseUrl)('US-7 decision e-mail integration (requires US7_TE
     expectNoDestructiveOperation();
   });
 
-  it('TC-US7-EMAIL-06: an audit database error rolls back rejection and generates no notification', async () => {
+  it('TC-US7-EMAIL-08: an audit database error rolls back rejection and generates no notification', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const before = await snapshot();
     const restore = await failAuditWrites();

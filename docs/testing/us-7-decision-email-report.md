@@ -9,7 +9,7 @@ Created:
 
 - `services/community/test/us-7-decision-email.spec.ts`: ten cross-service integration cases.
 - `services/community/test/helpers/us7-data.ts`: PostgreSQL isolation, committed migrations, fixtures, persistent snapshots and controlled audit failure.
-- `US7_TEST_REPORT.md`: scope, commands, results and limitations.
+- `docs/testing/us-7-decision-email-report.md`: scope, commands, results and limitations.
 
 No existing files were modified. Existing `report-emails.spec.ts` exercises community's mailer client directly against a fake event endpoint; mailer tests exercise its own queue and templates separately. Neither executes report rejection through to delivery while checking persistent asset/owner state. The new suite fills that gap without duplicating those isolated contracts or modifying their fixtures.
 
@@ -27,7 +27,7 @@ Each run creates four random schemas, applies each service's migrations in order
 | TC-US7-EMAIL-04 | Active owner has four actual violation rows backed by historical resolved reports; account, role, count, suspension timestamp and sessions remain unchanged | Pass |
 | TC-US7-EMAIL-05 | `open -> rejected`, decision admin/date, `reportRejected` audit entry, open/rejected filters and subsequent report retrieval | Pass |
 | TC-US7-EMAIL-06 | Unknown UUID, malformed ID, resolved report, rejected report, guest and regular user: conventional 404/409/401/403; no event or mail; full state unchanged | 6 pass |
-| TC-US7-EMAIL-06, audit failure | A database trigger rejects the audit INSERT after status update; actual transaction rolls back; HTTP 500; no notification generated | Pass |
+| TC-US7-EMAIL-08 | A database trigger rejects the audit INSERT after status update; actual transaction rolls back; HTTP 500; no notification generated | Pass |
 | TC-US7-EMAIL-07 | Second business rejection gets 409; no extra event, mail, delivery or audit entry | Pass |
 | Optional SMTP failure | Documented transport error leaves decision rejected; pending mail retries at +60 seconds; no retry before due time; already delivered letter is not resent | Pass |
 
@@ -158,14 +158,36 @@ docker exec assetstore-us7-test psql -U us7_test -d us7_test -Atc "SELECT count(
 docker stop assetstore-us7-test
 ```
 
-## Final Git status
+## Original implementation Git status
 
 No production code, existing tests, dependencies, lockfiles, CI configuration or unrelated functionality was changed. The pre-existing `.idea/` directory remains untouched. Nothing was staged, committed, pushed, merged or submitted as a pull request.
 
 ```text
 ## test/us-7-decision-email
 ?? .idea/
-?? US7_TEST_REPORT.md
+?? docs/testing/us-7-decision-email-report.md
 ?? services/community/test/helpers/us7-data.ts
 ?? services/community/test/us-7-decision-email.spec.ts
 ```
+
+## PR review follow-up
+
+- Assigned `TC-US7-EMAIL-08` to the audit-write failure case; `TC-US7-EMAIL-06` remains the parameterized unsuccessful-rejection scenario.
+- Moved this report from the repository root to `docs/testing/us-7-decision-email-report.md` and updated its path references.
+- No production behavior, assertions, dependencies or CI configuration changed. The untracked `.idea/` directory remains untouched; follow-up changes are unstaged and uncommitted.
+
+Validation on 2026-12-13 used a fresh disposable PostgreSQL 17 container on ephemeral loopback port 55655, with the existing in-memory delivery transport. No real e-mails were sent.
+
+```bash
+# Baseline before review edits: 10 passed, 0 failed, 0 skipped.
+US7_TEST_DATABASE_URL=postgresql://us7_test@127.0.0.1:55655/us7_test npx vitest run services/community/test/us-7-decision-email.spec.ts
+# After edits: 224 passed, 0 failed, 2 existing skips, 1 existing expected failure.
+US7_TEST_DATABASE_URL=postgresql://us7_test@127.0.0.1:55655/us7_test npm test
+# Passed.
+npm run typecheck:tests -w @assetstore/community
+# CI database selection after edits: 10 passed, 0 failed, 0 skipped.
+CI=true DATABASE_URL=postgresql://us7_test@127.0.0.1:55655/us7_test npx vitest run services/community/test/us-7-decision-email.spec.ts
+git diff --check
+```
+
+Frontend/build/migration checks listed earlier belong to the original implementation validation; they were not repeated for this test-name/documentation-only follow-up. No new remote CI result is claimed.
