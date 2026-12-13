@@ -83,13 +83,8 @@ In each of `services/identity`, `services/catalog`, `services/community` and `se
 DATABASE_URL=postgresql://unused@127.0.0.1:1/us4_test_unused npx prisma validate
 ```
 
-## Final Git status
+## PR review follow-up
 
-```text
-## test/us-4-suspended-user-review
- M services/community/test/us-4-review-validation.spec.ts
-?? .idea/
-?? US4_SUSPENDED_REVIEW_TEST_REPORT.md
-```
+Moved this report to `docs/testing/us-4-suspended-review-report.md` and removed local IDE and working-directory details. This follow-up changes documentation only; production code, tests, dependencies and CI configuration remain unchanged. The validation results above describe the original test implementation.
 
-The pre-existing `.idea/` directory remains untouched. Nothing was staged, committed, pushed, merged or submitted as a pull request.
+Follow-up validation on 2026-12-13: `npx vitest run services/community/test/us-4-review-validation.spec.ts` passed all 19 tests (zero failed or skipped). Diff whitespace checks passed. The full suite, builds and remote CI were not rerun for this documentation-only follow-up. Changes remain unstaged and uncommitted.
