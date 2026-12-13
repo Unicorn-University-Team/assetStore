@@ -9,12 +9,14 @@ export const testEnv = { ...fixturesEnv, identityUrl: '', catalogUrl: '', commun
 type Row = Record<string, unknown>;
 type Where = Record<string, unknown>;
 
-// Enough of Prisma's where for these tests: equality and { in: [...] }.
+// Enough of Prisma's where for these tests: equality, { in: [...] } and numeric { gte: ... }.
 function matches(row: Row, where: Where = {}): boolean {
   return Object.entries(where).every(([key, condition]) =>
     condition !== null && typeof condition === 'object' && 'in' in condition
       ? (condition.in as unknown[]).includes(row[key])
-      : row[key] === condition);
+      : condition !== null && typeof condition === 'object' && 'gte' in condition
+        ? typeof row[key] === 'number' && (row[key] as number) >= (condition.gte as number)
+        : row[key] === condition);
 }
 
 function pick(row: Row, select?: Record<string, boolean>): Row {

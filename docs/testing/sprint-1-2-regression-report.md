@@ -4,8 +4,9 @@
 
 - Branch: `test/sprint-1-2-regression`; base branch: `main` / `origin/main`.
 - Base commit: `840ee679efb30364e3c7c2de1a3185e4c42b5674`. Local main matched origin/main; no old local commits were carried into this branch.
-- No production code, existing tests, dependencies, lockfiles, CI configuration or unrelated functionality was modified. Three task files were created; nothing was staged, committed, pushed or submitted as a PR.
-- **Ready for review, not ready for a green CI/merge:** 32 new database tests expose two pre-existing implementation/requirement failures. They remain ordinary failing tests, without skips or expected-failure markers when a test database is configured.
+- Original regression commit: `6ecfbe6`; the follow-up fixes remain on the same branch and were explicitly authorized by the user after CI reproduced both failures.
+- **Follow-up local validation passes:** both observed defects are fixed, the 32 PostgreSQL regressions pass, and the complete backend suite has no unexpected failures. No dependencies, migrations, CI configuration or unrelated behavior were changed.
+- The user supplied the before-fix GitHub Actions failure log. No remote CI run of the fixes has been verified; the local CI-equivalent catalog command passes.
 
 ## Evidence and scope
 
@@ -23,7 +24,7 @@ Created files:
 - `services/catalog/test/helpers/regression-data.ts`: isolated schemas, committed migrations, complete SQL snapshots, controlled database errors and the S3 boundary double.
 - `docs/testing/sprint-1-2-regression-report.md`: coverage matrix, execution evidence, defects, setup and limitations.
 
-No existing test was rewritten or improved in this task. All 217 baseline cases were reused and executed.
+The original regression task reused all 217 baseline cases. The follow-up strengthens asset cleanup/audit rollback assertions and adds three identity cases for insufficient (zero/four) and above-threshold (six) violations. Existing five-violation success cases remain in use. The identity Prisma double now supports the actual numeric `gte` filter.
 
 Three real Express applications communicate over loopback HTTP. Actual registration, Argon2 hashing, login, JWT verification, role/ownership checks, multipart parsing, controllers, models, transactions and database cascades execute. Only external S3 and environment/client wiring are replaced. SQL snapshots use a separate pg connection pool, so assertions verify committed database state rather than a Prisma in-memory double. The three service databases are represented by three isolated random schemas in one disposable PostgreSQL instance; production services never make cross-database queries.
 
@@ -43,7 +44,7 @@ Paths in this matrix are relative to `services/`. `R` means `catalog/test/sprint
 | 1 | Editing | REG-S1-04 | Owner metadata/tags/preview edits, immutable IDs/file/owner, audit, non-owner rejection | Existing + new | `catalog/test/us-2-permissions.spec.ts`; `am-alignment.spec.ts`; R `REG-INT-01...`, `REG-INT-02...`, `REG-S1-04/05...` | PASS | Reviews, rating and download count remain intact; preview object replaced |
 | 1 | Asset deletion | REG-S1-05 | Successful deletion, catalogue/My assets removal, files, related rows and retained history | Existing + new | R `REG-INT-01...`, `REG-INT-03...`; existing US-8 content tests | PASS | Resolved reports retained with null assetId; collections, unrelated content and shared tags retained; repeat deletion 404 |
 | 1 | Asset deletion alternatives | REG-S1-05 | Audit failure rollback; storage failure logs but deletion succeeds | New | R three `REG-INT-05: failure to write...` variants; `REG-S1-05: a storage deletion error...` | PASS | Actual rollback; uploaded files cleaned after failed creation; permitted leftover storage object explicitly verified on storage failure |
-| 1 | Asset deletion failure integrity | REG-S1-05 | No orphaned references after related cleanup fails | New | R `REG-S1-05/INT-06: failed community cleanup must not leave reviews or collection links pointing to a missing asset` | FAIL | DEF-REG-01: 502, but asset/file are gone and review/link remain |
+| 1 | Asset deletion failure integrity | REG-S1-05 | No orphaned references after related cleanup fails | New | R `REG-S1-05/INT-06: failed community cleanup must not leave reviews or collection links pointing to a missing asset` | PASS | DEF-REG-01 fixed: 502 retains the complete SQL/object snapshot; retry deletes the asset and dependents |
 | 1 | Download/search | REG-S1-06 | Guest/registered bytes and +1 counter, missing assets and storage errors, name search and AND tags | Existing + new | `catalog/test/us-9-download.spec.ts` TC-01–07; R `REG-INT-02...`, two `REG-S1-06: ... never increments...` variants, `REG-S1-06/07...` | PASS | Search includes case insensitivity and literal `%`; failed object-open requests leave count unchanged |
 | 1 | Catalogue/detail | REG-S1-07 | Guests/accounts, DTO, names, preview, type, rating, count, paging, empty/deleted results | Existing + new | `identity/test/http.spec.ts` TC-08; R `REG-INT-01...`, `REG-S1-06/07...`, `REG-INT-02...` | PASS | SQL-backed API behaviour; browser rendering not asserted |
 | 2 | Reviews | REG-S2-01 | Valid author/date/rating, exact average, existing rows, owner/duplicate/invalid/suspended refusal | Existing + new | `community/test/us-4-review-validation.spec.ts` TC-US4-01–09; R `REG-INT-02...` | PASS | Ratings 3, 5, 5 give 4.3; real SQL review rows preserved during edit. Targeted S3 suspension coverage reused |
@@ -52,7 +53,7 @@ Paths in this matrix are relative to `services/`. `R` means `catalog/test/sprint
 | 2 | Reject report | REG-S2-04 | Rejected status/filter/get/audit, unchanged owner at four and asset | New + existing supporting tests | R `REG-INT-04/05...`; `community/test/report-emails.spec.ts`; `report-names.spec.ts` | PASS | Rejection no longer open and retrievable as rejected; no deletion/suspension. Notification contracts separately reused with fakes |
 | 2 | User deletion | REG-S2-05 | Eligible suspended account removal, history/list, SQL cascades, unrelated content, admin protection and unauthorized refusal | Existing + new | `identity/test/us-8-user-delete.spec.ts` TC-US8-01–12; R `REG-S2-05/INT-06...`, two `a suspended administrator...` variants | PASS | Sessions/violations cascade; decided reports/audit retained; other collections/links/shared tags retained; subsequent account get/me/login rejected |
 | 2 | User deletion failure | REG-S2-05 | Community failure preserves the account and all affected SQL state | Existing + new | R `REG-S2-05: community transaction failure preserves the suspended account and every dependent row` | PASS | Error injected after authored-review deletion, proving actual rollback |
-| 2 | User deletion eligibility | REG-S2-05 | Reject suspended account below five confirmed violations | New | R `REG-S2-05: a suspended account with only four confirmed violations is ineligible for permanent deletion` | FAIL | DEF-REG-02: actual 204 and permanent removal rather than rejection |
+| 2 | User deletion eligibility | REG-S2-05 | Reject suspended account below five confirmed violations | New | R `REG-S2-05: a suspended account with only four confirmed violations is ineligible for permanent deletion` | PASS | DEF-REG-02 fixed: 409 before cleanup; account/content snapshot unchanged |
 | 2 | Collections | REG-S2-06 | Required/optional fields, limits, owner, initially empty, My collections/private access, invalid requests | Existing + new | `community/test/us-10-collection-visibility.spec.ts` TC-US10-01–12/14; R collection setup and deletion interaction | PASS | Only unambiguous active-user behaviour contributes to acceptance verdict |
 | 2 | Suspended collection policy | REG-S2-06 | Reconcile Business Model prohibition with PBS permission | Existing expected-failure test; no new policy assertion | `community/test/us-10-collection-visibility.spec.ts` TC-US10-13 (`it.fails`) | BLOCKED | CONFLICT-01; existing expected failure executed unchanged, but no contradictory new acceptance rule was selected |
 | 2 | Add to collection | REG-S2-07 | Correct links/content, duplicates, privacy, invalid refs and unrelated content | Existing + new | `community/test/us-11-collection-add-asset.spec.ts` TC-US11-01–09; R `REG-INT-03...`, `REG-S2-05/INT-06...` | PASS | SQL link contents/preservation checked. US-11.1 removal not added to scope |
@@ -61,7 +62,7 @@ Paths in this matrix are relative to `services/`. `R` means `catalog/test/sprint
 | Cross | Asset deletion/collections | REG-INT-03 | Dependent rows and links removed; retained reports/collections/tags | New | R `REG-INT-03: deleting an asset removes dependents...` | PASS | Different collection owners, shared tags and unrelated asset/review preserved |
 | Cross | Moderation/suspension | REG-INT-04 | Reject at four, accept to five, no implicit deletion | New | R `REG-INT-04/05: rejection at four violations...` | PASS | Unauthorized decision 403 leaves full SQL snapshot unchanged |
 | Cross | Audit consistency | REG-INT-05 | Correct actor/action/target; rollback and retained history | Existing + new | R lifecycle/audit-trigger/moderation/user-deletion cases; `identity/test/audit-log-read.spec.ts`; `community/test/audit-log-list.spec.ts` | PASS | Creation/edit/deletion/acceptance/rejection/user deletion checked |
-| Cross | Database integration | REG-INT-06 | Clean migrations, committed persistent state, relationship consistency | New + CI checks | R and `catalog/test/helpers/regression-data.ts`; Prisma commands below | PASS | Normal paths pass; failure-path referential integrity is separately FAIL under DEF-REG-01 |
+| Cross | Database integration | REG-INT-06 | Clean migrations, committed persistent state, relationship consistency | New + CI checks | R and `catalog/test/helpers/regression-data.ts`; Prisma commands below | PASS | Normal paths and cleanup-failure referential integrity pass after DEF-REG-01 fix |
 | Sources | Complete requirements traceability | SOURCE-01 | Independently inspect PBS and full Business Model | Unavailable | Named files absent from repository | BLOCKED | Supplied task excerpts used; no unsupported page/worksheet claims |
 | UI | Browser acceptance | UI-01 | Navigation, catalogue/detail rendering and cancellation of asset/user deletion | None | No frontend/E2E suite configured | NOT COVERED | Frontend lint/build are successful static/build checks, not browser tests |
 | Cross | Additional failure/recovery cases | GAP-01 | Mid-stream download interruption and cross-service reconciliation/retry after every possible partial failure | None beyond listed existing/new cases | No additional reliable coverage added | NOT COVERED | Object-open failures and selected transaction errors covered; universal fault tolerance not claimed |
@@ -74,27 +75,30 @@ Environment: Node 24.15.0, npm 11.12.1, disposable PostgreSQL 17. Baseline ran b
 | Suite | Phase | Total cases | Passed | Failed | Skipped | Existing expected failure |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Backend workspaces | Baseline | 217 | 214 | 0 | 2 | 1 |
-| New PostgreSQL suite | Final | 32 | 30 | 2 | 0 | 0 |
-| Backend workspaces | Final | 249 | 244 | 2 | 2 | 1 |
+| New PostgreSQL suite | Before fixes | 32 | 30 | 2 | 0 | 0 |
+| Backend workspaces | Before fixes | 249 | 244 | 2 | 2 | 1 |
+| New PostgreSQL suite | After fixes | 32 | 32 | 0 | 0 | 0 |
+| Backend workspaces | After fixes | 252 | 249 | 0 | 2 | 1 |
 | Frontend tests | Both | — | — | — | — | — |
 | Browser/E2E tests | Both | — | — | — | — | — |
 
 Frontend and E2E test suites are not configured, rather than passing empty suites. Two requirement-level validations are BLOCKED outside executable-test totals (SOURCE-01 and CONFLICT-01); there are no remaining environment-blocked backend executions.
 
-Final per-workspace totals: identity 77 pass/2 existing skips; catalog 71 Vitest passes/2 failures plus 7 Node passes; community 79 passes/1 existing expected failure; mailer 10 passes. Vitest classifies an expected failure as a successful test in JSON; it is separated above to avoid disguising the legacy issue. Existing passing tests continue to pass.
+After-fix per-workspace totals: identity 80 pass/2 existing skips; catalog 73 Vitest passes plus 7 Node passes; community 79 passes/1 existing expected failure; mailer 10 passes. Vitest classifies an expected failure as a successful test in JSON; it is separated above to avoid disguising the legacy issue. Existing passing tests continue to pass.
 
-Normal, shuffled (seed 12), individual-case and CI-environment runs reproduced 30 passes/two failures. All 32 cases also ran independently after a clean npm ci. No order-dependent or flaky result was observed. The new cases are not marked it.fails, and assertions are not weakened. Soft assertions in two cases collect multiple violations while still failing those tests.
+Before fixes, normal, shuffled (seed 12), individual-case and CI-environment runs reproduced 30 passes/two failures. All 32 cases also ran independently after a clean npm ci. No order-dependent or flaky result was observed. The new cases are not marked it.fails, and assertions are not weakened. Soft assertions collected the original failures without weakening the requirements. After fixes, the focused run passed 48/48 (32 PostgreSQL and 16 identity cases); the full workspace run and a repeated catalog run using CI database discovery also passed.
 
 ### CI-equivalent validation
 
 - Clean lockfile install and generation of all Prisma clients: PASS.
-- Full backend workspace tests: FAIL only for DEF-REG-01/02; all baseline behaviour unchanged.
+- Full backend workspace tests after fixes: PASS, with two existing skips and one existing expected failure. The original run failed only for DEF-REG-01/02.
 - All backend production typechecks and builds: PASS. Identity/community/mailer test typechecks run in their existing test scripts; catalog test typecheck was run explicitly: PASS.
 - Frontend lint (`--deny-warnings`) and TypeScript/Vite build: PASS at baseline and final. Existing large-chunk advisory remains.
 - Prisma validate, migrate deploy to empty databases and schema/migration comparison: PASS for identity, catalog, community and mailer; no schema differences.
 - Identity/catalog/community/frontend Docker image builds matching this repository's CI jobs: PASS locally; no push or deployment. There is no mailer image job in this CI workflow.
 - Diff/whitespace checks: PASS. No separate formatter/backend linter is configured in CI.
-- Remote GitHub Actions was not executed. The catalog CI job automatically enables these database tests and will fail until the two exposed issues are resolved.
+- The user-supplied remote catalog CI log confirmed both original failures. The same catalog command now passes locally in CI mode; no remote CI result for the fixes is claimed.
+- Backend typechecks/builds, catalog test typecheck, frontend lint and frontend build were rerun successfully after the fixes. Migration/install/Docker results above are from the original regression run; these checks were not repeated because schemas, dependencies and container configuration did not change.
 
 ## Defects and requirement conflicts
 
@@ -106,9 +110,13 @@ Preconditions: an authenticated owner, published asset, existing review and coll
 
 Expected: failure is reported and dependent references do not point to a missing asset, whether achieved by retaining the asset, completing cleanup or another approved recovery mechanism. The test deliberately does not prescribe a distributed-transaction design.
 
-Actual: HTTP 502 (`Deleting the reviews, collection items and reports of the asset failed`); catalog deletion and file removal have already completed; the community transaction rolls back, retaining one review and one collection link whose asset no longer exists. Both integrity assertions fail. A repeated public asset DELETE would find no asset; recovery semantics need definition/implementation.
+Before fix: HTTP 502 (`Deleting the reviews, collection items and reports of the asset failed`); catalog deletion and file removal have already completed; the community transaction rolls back, retaining one review and one collection link whose asset no longer exists. Both integrity assertions fail. A repeated public asset DELETE would find no asset; recovery semantics need definition/implementation.
 
-Source: `services/catalog/src/controllers/asset.controller.ts:241` commits AssetModel.remove before calling community at line 248 and removes files even on failure; `services/community/src/models/asset-content.model.ts` performs cleanup in its own transaction. No recovery/production fix was added. The existing code documents returning a cleanup error; that does not by itself repair the observed orphaned references.
+Original source: `services/catalog/src/controllers/asset.controller.ts`, `remove`, committed AssetModel.remove before calling community and removed files even on failure.
+
+Resolution: `services/catalog/src/models/asset.model.ts`, `remove`, now awaits the supplied community cleanup callback inside the catalog transaction, after authorization and the audit write. A returned cleanup error rolls back catalog changes, and the controller never starts file deletion. Tests verify a complete unchanged SQL/storage snapshot, successful retry, and preservation of existing community content when the audit write fails.
+
+Limitation: this is not a distributed transaction. An ambiguous HTTP timeout after a successful community commit or a catalog commit failure after successful cleanup can still require recovery. Those broader failure semantics were not introduced or claimed by this fix.
 
 ### DEF-REG-02 — US-8: suspended account below the five-violation prerequisite is deleted
 
@@ -118,9 +126,11 @@ Preconditions: registered USER with four genuine violation rows and content; fix
 
 Expected: rejection with unchanged account/content. HTTP 409 is inferred from the existing precondition-error convention; no dedicated insufficient-violations response is documented.
 
-Actual: HTTP 204; account, sessions, violation rows, asset, links and stored objects are removed, and userDeleted is recorded. Snapshot preservation fails as well as the response assertion.
+Before fix: HTTP 204; account, sessions, violation rows, asset, links and stored objects were removed, and userDeleted was recorded. Snapshot preservation fails as well as the response assertion.
 
-Source: `services/identity/src/controllers/user.controller.ts:65` validates role and suspension only; `services/identity/src/models/user.model.ts:157` repeats only id/role/status conditions. Normal automated suspension occurs at five violations, but deletion does not independently enforce that prerequisite. Confirm whether the supplied rule requires this defensive check before changing the test or implementation; the failure was not hidden or fixed here.
+Original source: `services/identity/src/controllers/user.controller.ts`, `remove`, validated role and suspension only; `services/identity/src/models/user.model.ts`, `delete`, repeated only id/role/status conditions.
+
+Resolution: the controller now rejects counts below MAX_CONFIRMED_VIOLATIONS before content cleanup, using the existing HTTP 409 precondition convention. The transactional delete query independently requires `confirmedViolations >= 5`, alongside USER and SUSPENDED. PostgreSQL verifies HTTP 409 and unchanged persistent state for four violations. Identity tests cover zero/four violations through both the endpoint and model, and successful deletion above the threshold; existing cases cover exactly five. Concurrent changes during cross-service user cleanup remain outside the scope of this threshold fix.
 
 ### CONFLICT-01 — suspended users and collections
 
@@ -233,26 +243,45 @@ git status --short --branch
 
 No code-coverage percentage was generated because no coverage tooling is configured. Missing browser tests and absent source documents are explicitly reported rather than treated as passes.
 
-## Final working tree
+## Follow-up validation commands
 
-Only the three created task files listed above are new. Pre-existing untracked .idea/ remains untouched. No staging, commit, push, merge, PR or deployment was performed. No claim is made that the application is regression-free: two required assertions fail and UI/fault-recovery/source-reconciliation gaps remain.
-
-Teardown checks returned zero temporary regression schemas in both databases used for testing. The disposable container was stopped and automatically removed:
+The follow-up used a fresh disposable PostgreSQL 17 container, created with the infrastructure command above.
+Its allocated loopback port was 55246. All commands below completed successfully:
 
 ```bash
-docker exec assetstore-sprint12-test psql -U regression_test -d regression_test -Atc "SELECT count(*) FROM pg_namespace WHERE nspname ~ '^reg_[0-9a-f]{32}_(identity|catalog|community)$'"
-docker exec assetstore-sprint12-test psql -U regression_test -d regression_test_ci_catalog -Atc "SELECT count(*) FROM pg_namespace WHERE nspname ~ '^reg_[0-9a-f]{32}_(identity|catalog|community)$'"
-docker stop assetstore-sprint12-test
+SPRINT12_TEST_DATABASE_URL=postgresql://regression_test@127.0.0.1:55246/regression_test npx vitest run services/catalog/test/sprint-1-2-regression.spec.ts services/identity/test/us-8-user-delete.spec.ts > /tmp/sprint12-fix-focused.log 2>&1
+SPRINT12_TEST_DATABASE_URL=postgresql://regression_test@127.0.0.1:55246/regression_test npm test > /tmp/sprint12-fix-full.log 2>&1
+SPRINT12_TEST_DATABASE_URL=postgresql://regression_test@127.0.0.1:55246/regression_test npm test > /tmp/sprint12-fix-full-final.log 2>&1
+npm run typecheck > /tmp/sprint12-fix-typecheck.log 2>&1
+npm run typecheck:tests -w @assetstore/catalog > /tmp/sprint12-fix-test-typecheck.log 2>&1
+npm run build > /tmp/sprint12-fix-build.log 2>&1
+npm run lint --prefix frontend -- --deny-warnings > /tmp/sprint12-fix-frontend-lint.log 2>&1
+npm run build --prefix frontend > /tmp/sprint12-fix-frontend-build.log 2>&1
 ```
 
-Final `git status --short --branch`:
+From `services/catalog`, the exact failing CI command was repeated with CI database discovery enabled:
 
-```text
-## test/sprint-1-2-regression
-?? .idea/
-?? docs/testing/
-?? services/catalog/test/helpers/regression-data.ts
-?? services/catalog/test/sprint-1-2-regression.spec.ts
+```bash
+CI=true DATABASE_URL=postgresql://regression_test@127.0.0.1:55246/regression_test npm test --if-present > /tmp/sprint12-fix-ci-catalog.log 2>&1
 ```
 
-The only file under the new docs/testing directory is sprint-1-2-regression-report.md. The index is empty.
+Result: seven Node tests and all 73 catalog Vitest cases passed, including all 32 PostgreSQL regressions.
+No real e-mails were sent. The existing frontend large-chunk advisory remains. Missing browser tests,
+the collection requirement conflict and absent source documents remain limitations, rather than passing coverage.
+
+## Follow-up files and Git scope
+
+The follow-up changes only:
+
+- `services/catalog/src/controllers/asset.controller.ts`
+- `services/catalog/src/models/asset.model.ts`
+- `services/catalog/test/sprint-1-2-regression.spec.ts`
+- `services/identity/src/controllers/user.controller.ts`
+- `services/identity/src/models/user.model.ts`
+- `services/identity/test/helpers/us8-data.ts`
+- `services/identity/test/us-8-user-delete.spec.ts`
+- `README.md` (deletion behavior and eligibility documentation)
+- `docs/testing/sprint-1-2-regression-report.md`
+
+The user authorized committing these fixes as the next commit on `test/sprint-1-2-regression`.
+Pre-existing untracked `.idea/` is excluded. No push, merge, PR or deployment is part of the follow-up.

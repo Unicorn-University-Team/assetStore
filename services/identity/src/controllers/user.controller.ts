@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { HttpError } from "@assetstore/shared";
 import type { Status } from "../generated/prisma/client";
 import { ContentClient } from "../clients/content.client";
-import { UserModel } from "../models/user.model";
+import { MAX_CONFIRMED_VIOLATIONS, UserModel } from "../models/user.model";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_PAGE_SIZE = 20;
@@ -68,11 +68,14 @@ export const UserController = {
     if (!user) throw new HttpError(404, "User account does not exist.");
     if (user.role === "ADMIN") throw new HttpError(403, "An admin account cannot be deleted.");
     if (user.status !== "SUSPENDED") throw new HttpError(409, "Only a suspended account can be deleted.");
+    if (user.confirmedViolations < MAX_CONFIRMED_VIOLATIONS) {
+      throw new HttpError(409, `Only an account with at least ${MAX_CONFIRMED_VIOLATIONS} confirmed violations can be deleted.`);
+    }
 
     await ContentClient.deleteUserContent(id);
     if (!(await UserModel.delete(id, res.locals.userId))) {
-      // Reactivated or deleted by another admin while the content was being deleted.
-      throw new HttpError(409, "Only a suspended account can be deleted.");
+      // Eligibility changed or the account was deleted while the content was being deleted.
+      throw new HttpError(409, "The account is no longer eligible for deletion.");
     }
     res.status(204).end();
   },

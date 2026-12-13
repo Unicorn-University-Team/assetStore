@@ -150,11 +150,13 @@ export const UserModel = {
   },
 
   // AM user/delete step 5 (US-8): deletes the account and writes userDeleted (ids only) in one transaction; sessions
-  // and violations go with the account (onDelete: Cascade). Only a suspended user account is deleted, checked again
-  // here, so an account reactivated or deleted meanwhile is left alone: false = nothing was deleted.
+  // and violations go with the account (onDelete: Cascade). Eligibility is checked again here, so an account
+  // reactivated or no longer meeting the violation threshold is left alone: false = nothing was deleted.
   async delete(id: string, adminId: string): Promise<boolean> {
     return prisma.$transaction(async (tx) => {
-      const { count } = await tx.user.deleteMany({ where: { id, role: "USER", status: "SUSPENDED" } });
+      const { count } = await tx.user.deleteMany({
+        where: { id, role: "USER", status: "SUSPENDED", confirmedViolations: { gte: MAX_CONFIRMED_VIOLATIONS } },
+      });
       if (count === 0) return false;
       await AuditLogModel.create(tx, { action: "userDeleted", objectType: "user", objectId: id, actorId: adminId });
       return true;

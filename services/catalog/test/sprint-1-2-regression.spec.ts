@@ -330,6 +330,10 @@ describe.skipIf(!databaseUrl)('Sprint 1–2 PostgreSQL regression (SPRINT12_TEST
     'REG-INT-05: failure to write %s rolls back the database operation and cleans only newly uploaded objects', async (action) => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined);
       const asset = action === 'assetCreated' ? null : await publish();
+      if (action === 'assetDeleted') {
+        await review(asset!, author, 3);
+        await collection(author, [asset!.id]);
+      }
       const before = await snapshot();
       const restore = await failWrite('catalog', action);
       try {
@@ -364,12 +368,14 @@ describe.skipIf(!databaseUrl)('Sprint 1–2 PostgreSQL regression (SPRINT12_TEST
     const asset = await publish();
     await review(asset, author, 3);
     await collection(author, [asset.id]);
+    const before = await snapshot();
     const restore = await failWrite('community', 'collection_asset');
     try {
       const response = await removeAsset(asset.id);
 
       expect(response.status).toBe(502);
       expect(await response.json()).toEqual({ error: 'Deleting the reviews, collection items and reports of the asset failed' });
+      expect(await snapshot()).toEqual(before);
       const retainedAssets = new Set((await catalogDb.asset.findMany({ select: { id: true } })).map(({ id }) => id));
       const orphanedReviews = (await communityDb.review.findMany()).filter((row) => !retainedAssets.has(row.assetId));
       const orphanedLinks = (await communityDb.collectionAsset.findMany()).filter((row) => !retainedAssets.has(row.assetId));
@@ -377,6 +383,11 @@ describe.skipIf(!databaseUrl)('Sprint 1–2 PostgreSQL regression (SPRINT12_TEST
       expect.soft(orphanedReviews).toEqual([]);
       expect(orphanedLinks).toEqual([]);
     } finally { await restore(); }
+    expect((await removeAsset(asset.id)).status).toBe(204);
+    expect(await catalogDb.asset.count({ where: { id: asset.id } })).toBe(0);
+    expect(await communityDb.review.count({ where: { assetId: asset.id } })).toBe(0);
+    expect(await communityDb.collectionAsset.count({ where: { assetId: asset.id } })).toBe(0);
+    expect(objects.size).toBe(0);
   });
 
   it.each(['missing object', 'storage unavailable'] as const)('REG-S1-06: %s never increments the download counter', async (kind) => {
@@ -551,6 +562,7 @@ describe.skipIf(!databaseUrl)('Sprint 1–2 PostgreSQL regression (SPRINT12_TEST
 
     // Five violations are an explicit US-8 prerequisite; 409 follows the existing precondition convention.
     expect.soft(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'Only an account with at least 5 confirmed violations can be deleted.' });
     expect(await snapshot()).toEqual(before);
   });
 
