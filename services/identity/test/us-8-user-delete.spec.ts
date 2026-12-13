@@ -18,6 +18,7 @@ vi.mock('../../catalog/src/storage/file-storage', async () => ({ FileStorage: (a
 import { app as identityApp } from '../src/app';
 import { app as catalogApp } from '../../catalog/src/app';
 import { app as communityApp } from '../../community/src/app';
+import { UserModel } from '../src/models/user.model';
 
 const CONTENT_FAILED = 'Deleting the content of the user failed; the account was not deleted.';
 
@@ -119,6 +120,42 @@ describe('US-8 — delete a suspended user with the content (AM user/delete)', (
       expect(await response.json()).toEqual({ error: 'An admin account cannot be deleted.' });
     }
     expect(identityDb.user.rows).toHaveLength(2);
+  });
+
+  it.each([0, 4])('a suspended user with %i confirmed violations is rejected before content cleanup', async (confirmedViolations) => {
+    const userId = seedUser('USER', 'SUSPENDED');
+    Object.assign(identityDb.user.rows.find((row) => row.id === userId)!, { confirmedViolations });
+    const assetId = seedAsset(userId);
+    seedReview(seedUser('USER', 'ACTIVE'), assetId);
+    seedCollection(userId, [assetId]);
+    const before = structuredClone({ users: identityDb.user.rows, assets: catalogDb.asset.rows,
+      reviews: communityDb.review.rows, collections: communityDb.collection.rows, links: communityDb.collectionAsset.rows });
+
+    const response = await remove(userId, admin);
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'Only an account with at least 5 confirmed violations can be deleted.' });
+    expect(catalogDb.asset.findMany).not.toHaveBeenCalled();
+    expect(storage.remove).not.toHaveBeenCalled();
+    // The transactional model must independently enforce the same threshold.
+    expect(await UserModel.delete(userId, adminId)).toBe(false);
+    expect(identityDb.auditLog.rows).toEqual([]);
+    expect({ users: identityDb.user.rows, assets: catalogDb.asset.rows,
+      reviews: communityDb.review.rows, collections: communityDb.collection.rows, links: communityDb.collectionAsset.rows }).toEqual(before);
+  });
+
+  it('a suspended user above the five-violation threshold remains eligible for deletion', async () => {
+    const userId = seedUser('USER', 'SUSPENDED');
+    Object.assign(identityDb.user.rows.find((row) => row.id === userId)!, { confirmedViolations: 6 });
+    const assetId = seedAsset(userId);
+
+    expect((await remove(userId, admin)).status).toBe(204);
+
+    expect(ids(identityDb.user.rows)).not.toContain(userId);
+    expect(ids(catalogDb.asset.rows)).not.toContain(assetId);
+    expect(identityDb.auditLog.rows).toEqual([
+      expect.objectContaining({ action: 'userDeleted', objectId: userId, actorId: adminId }),
+    ]);
   });
 
   it('TC-US8-05: an unknown or invalid id → 404', async () => {

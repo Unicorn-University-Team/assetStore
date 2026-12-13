@@ -180,15 +180,17 @@ export const AssetModel = {
     await prisma.asset.update({ where: { id }, data: { downloadCount: { increment: 1 } } });
   },
 
-  // Returns the deleted asset, so the caller can remove its file from S3 after the transaction:
-  // if the audit log fails, the row comes back and the file must still be there.
-  remove(id: string, actor: Actor): Promise<Asset | null> {
+  // Authorize and write the audit entry before deleting community content. Keep the catalog transaction
+  // open until cleanup succeeds, so a community failure restores the asset, tags and audit state.
+  // Files are removed by the caller only after this transaction commits.
+  remove(id: string, actor: Actor, deleteContent: (assetId: string) => Promise<void>): Promise<Asset | null> {
     return prisma.$transaction(async (tx) => {
       const asset = await tx.asset.findUnique({ where: { id } });
       if (!asset) return null;
       if (!canDelete(asset, actor)) throw new HttpError(403, 'Only the owner or an admin can delete this asset');
       await tx.asset.delete({ where: { id } });
       await AuditLogModel.create(tx, { action: 'assetDeleted', objectType: 'asset', objectId: id, actorId: actor.id });
+      await deleteContent(id);
       return asset;
     });
   },

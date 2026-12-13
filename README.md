@@ -369,13 +369,14 @@ Ve frontendu ho používá `components/AssetPreview.tsx`:
 
 ### Smazání: `DELETE /api/assets/:id`
 
-Smazat smí vlastník assetu nebo admin, ostatní dostanou **403**. Nejdřív se smaže záznam v databázi, takže asset hned zmizí z katalogu, potom soubor v S3. Když se smazání v S3
-nepovede, chyba se zapíše do logu služby catalog a záznam zůstane smazaný.
-
-Mezi tím catalog požádá community (`DELETE /internal/assets/:assetId`), aby smazala recenze assetu, jeho položky
-v kolekcích a reporty `open` a `rejected`. Reporty `resolved` zůstanou jako historie moderace: `assetId` je `null`,
-`assetName` zůstane (AM `asset/delete` krok 5, BM US-3). Když community neodpoví, odpověď je chyba (503/502), asset už
-je smazaný (stejně jako v AM) a soubor v S3 se přesto smaže.
+Only the asset owner or an admin can delete an asset; other users receive **403**. The catalog transaction
+checks authorization, deletes the row and writes the audit entry, then requests community cleanup before committing.
+Community (`DELETE /internal/assets/:assetId`) removes reviews, collection links and `open`/`rejected` reports;
+`resolved` reports remain as moderation history with `assetId: null` and the original `assetName`.
+If community cleanup fails, the request returns **503/502**, the catalog transaction rolls back and the files
+remain available for a retry. Files and previews are removed only after the catalog transaction commits.
+Storage deletion errors are logged without undoing successful database deletion. These are separate service
+transactions, not a distributed atomic commit.
 
 ### Chyby
 
@@ -533,6 +534,9 @@ Registraci a přihlášení dělá služba identity:
 | `GET` | `/api/users/:id` | jen admin (AM `user/get`): jeden účet se stejnými poli, neznámé id **404**; historii porušení vrací `GET /api/reports?status=resolved&assetOwnerId=` |
 | `DELETE` | `/api/users/:id` | jen admin (AM `user/delete`, US-8): smaže **zablokovaný** účet i s jeho obsahem → **204**. Nejdřív community smaže jeho recenze, kolekce a jeho reporty `open` a k jeho assetům recenze, položky kolekcí a reporty `open`/`rejected` (`resolved` zůstanou s `assetId: null`), pak catalog jeho assety se soubory v S3, nakonec identity účet (i sessions) a do audit logu zapíše `userDeleted` (id účtu a admina) v jedné transakci. Neznámé id **404**, admin **403**, aktivní účet **409**; když catalog nebo community selže, **503/502** a účet zůstane zablokovaný — smazání jde zopakovat |
 | `GET` | `/api/audit-log?limit=&cursor=&action=&objectType=&objectId=&actorId=` | jen admin: audit log všech služeb dohromady, nejnovější první (viz [Audit log](#audit-log)): `{ itemList: [{ id, service, action, objectType, objectId, actorId, actorName, changes, createdAt }], pageInfo: { limit, nextCursor } }`; `limit` 1–100 (výchozí 50), další stránka = `cursor` z `nextCursor` (`null` = konec), špatný parametr **400**; bez přihlášení **401**, uživatel **403**; když catalog nebo community neodpoví, **503/502** (admin nedostane log s tichou dírou) |
+
+US-8 also requires at least five confirmed violations. A suspended account below that threshold receives **409**
+before any content cleanup. The account deletion query independently rechecks role, suspension and violation count.
 
 **Porušení pravidel (US-6, AM `user/addViolation`):** každý přijatý report vlastníkovi assetu přidá jedno potvrzené
 porušení (`confirmedViolations`). Report se počítá jen jednou: tabulka `user_violation` má klíč `report_id`. U pátého
