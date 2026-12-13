@@ -70,6 +70,9 @@ vi.mock('../src/db/prisma', async () => {
 });
 
 import { app } from '../src/app';
+import { IdentityClient } from '../src/clients/identity.client';
+import { prisma } from '../src/db/prisma';
+import { ReviewModel } from '../src/models/review.model';
 
 describe('US-4 — own asset, duplicate review, and rating boundaries', () => {
   let server: Awaited<ReturnType<typeof serve>>;
@@ -106,6 +109,44 @@ describe('US-4 — own asset, duplicate review, and rating boundaries', () => {
     return request(server.url, `/api/assets/${targetAssetId}/reviews`);
   }
 
+  async function seedExistingReviews() {
+    for (const rating of [3, 5]) {
+      const sessionCookie = await cookieFor(randomUUID(), 'USER');
+      expect((await post({ rating, comment: `Existing ${rating}-star review` }, sessionCookie)).status).toBe(201);
+    }
+  }
+
+  async function expectSuspendedReviewRejected(sessionCookie: string) {
+    // Arrange: all other creation preconditions hold, and two independent reviews already exist.
+    expect(state.assets.get(assetId)?.ownerId).toBe(ownerId);
+    expect(reviewerId).not.toBe(ownerId);
+    expect(state.suspended.has(ownerId)).toBe(false);
+    expect(state.suspended.has(reviewerId)).toBe(true);
+    expect(state.reviews.filter((row) => row.assetId === assetId && row.authorId === reviewerId)).toEqual([]);
+    const before = structuredClone({ reviews: state.reviews, assets: [...state.assets], suspended: [...state.suspended] });
+    const ratingBefore = await ReviewModel.ratingSummary(assetId);
+    expect(ratingBefore).toEqual({ averageRating: 4, reviewCount: 2 });
+    const listingBefore = await list();
+    expect(listingBefore.status).toBe(200);
+    const pageBefore = await listingBefore.json();
+    vi.clearAllMocks();
+
+    // Act: real JWT authentication and the real controller enforce the current account status.
+    const response = await post({ rating: 5, comment: 'Great asset, easy to use.' }, sessionCookie);
+
+    // Assert: the suspension error is distinct from authentication, ownership and duplicate-review errors.
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'User account is suspended.' });
+    expect(IdentityClient.status).toHaveBeenCalledExactlyOnceWith(reviewerId);
+    expect(prisma.review.create).not.toHaveBeenCalled();
+    expect(state.reviews.filter((row) => row.assetId === assetId && row.authorId === reviewerId)).toEqual([]);
+    expect({ reviews: state.reviews, assets: [...state.assets], suspended: [...state.suspended] }).toEqual(before);
+    expect(await ReviewModel.ratingSummary(assetId)).toEqual(ratingBefore);
+    const listingAfter = await list();
+    expect(listingAfter.status).toBe(200);
+    expect(await listingAfter.json()).toEqual(pageBefore);
+  }
+
   it('TC-US4-01: another user creates a review (201) with author, timestamp, and average', async () => {
     const start = Date.now();
     const response = await post({ rating: 4, comment: 'Useful asset' }, reviewerCookie);
@@ -135,12 +176,27 @@ describe('US-4 — own asset, duplicate review, and rating boundaries', () => {
     expect(state.reviews).toEqual([first]);
   });
 
-  it('TC-US4-09: a suspended user cannot create a review (403), no write', async () => {
+  it('TC-US4-09 / TC-US4-SUSP-01–02: a suspended user gets 403, existing reviews and average rating stay unchanged', async () => {
     state.suspended.add(reviewerId);
-    const response = await post({ rating: 5, comment: 'Suspended review' }, reviewerCookie);
-    expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: 'User account is suspended.' });
-    expect(state.reviews).toHaveLength(0);
+    // Suspended accounts cannot log in; the existing signing helper supplies a valid access cookie.
+    const suspendedCookie = await cookieFor(reviewerId, 'USER');
+    await seedExistingReviews();
+
+    await expectSuspendedReviewRejected(suspendedCookie);
+  });
+
+  it('TC-US4-SUSP-04: a user suspended after authentication gets 403 with the same previously accepted cookie', async () => {
+    await seedExistingReviews();
+    const controlAssetId = randomUUID();
+    state.assets.set(controlAssetId, { id: controlAssetId, name: 'Authentication control asset', ownerId, type: '3d' });
+    expect(state.suspended.has(reviewerId)).toBe(false);
+    // Prove this cookie works while ACTIVE without creating a duplicate review on the target asset.
+    const activeResponse = await post({ rating: 5, comment: 'Review before suspension' }, reviewerCookie, controlAssetId);
+    expect(activeResponse.status).toBe(201);
+    expect(await activeResponse.json()).toMatchObject({ assetId: controlAssetId, authorId: reviewerId });
+    state.suspended.add(reviewerId);
+
+    await expectSuspendedReviewRejected(reviewerCookie);
   });
 
   it.each([0, -1, 6, 100, 1.5, 4.5, '5', null, undefined])(
@@ -174,19 +230,26 @@ describe('US-4 — own asset, duplicate review, and rating boundaries', () => {
   it('TC-US4-08: review is shown in public list and average updates across independent reviewers', async () => {
     const secondUserId = randomUUID();
     const secondCookie = await cookieFor(secondUserId, 'USER');
-    const first = await post({ rating: 2, comment: 'Good' }, reviewerCookie);
+    const first = await post({ rating: 3, comment: 'Good' }, reviewerCookie);
     expect(first.status).toBe(201);
     const second = await post({ rating: 5, comment: 'Excellent' }, secondCookie);
     expect(second.status).toBe(201);
     const secondBody = await second.json() as { averageRating: number; reviewCount: number };
-    expect(secondBody.averageRating).toBe(3.5); // (2 + 5) / 2
+    expect(secondBody.averageRating).toBe(4); // (3 + 5) / 2
     expect(secondBody.reviewCount).toBe(2);
+    const thirdUserId = randomUUID();
+    const third = await post({ rating: 5, comment: 'Easy to use' }, await cookieFor(thirdUserId, 'USER'));
+    expect(third.status).toBe(201);
+    expect(await third.json()).toMatchObject({ assetId, authorId: thirdUserId, rating: 5,
+      comment: 'Easy to use', averageRating: 4.3, reviewCount: 3 }); // 13/3 rounded to one decimal
+    expect(state.reviews).toContainEqual(expect.objectContaining({ assetId, authorId: thirdUserId,
+      rating: 5, comment: 'Easy to use' }));
     const listing = await list();
     expect(listing.status).toBe(200);
     const page = await listing.json() as { itemList: Array<{ rating: number; comment: string }>; pageInfo: { total: number } };
-    expect(page.pageInfo.total).toBe(2);
-    expect(page.itemList).toHaveLength(2);
-    expect(page.itemList.map((item) => item.rating).sort()).toEqual([2, 5]);
-    expect(page.itemList.map((item) => item.comment).sort()).toEqual(['Excellent', 'Good']);
+    expect(page.pageInfo.total).toBe(3);
+    expect(page.itemList).toHaveLength(3);
+    expect(page.itemList.map((item) => item.rating).sort()).toEqual([3, 5, 5]);
+    expect(page.itemList.map((item) => item.comment).sort()).toEqual(['Easy to use', 'Excellent', 'Good']);
   });
 });
