@@ -9,12 +9,14 @@ vi.mock('../src/config/env', async () => ({ env: (await import('./helpers/fixtur
 vi.mock('../src/db/prisma', async () => ({ prisma: (await import('./helpers/fixtures.js')).identityDb }));
 
 import { app } from '../src/app';
+import { MailerClient } from '../src/clients/mailer.client';
 
 // The mailer (separate repo, assetStore-mailer) is a fake that records what identity sends it.
 const testEnv = fixturesEnv as typeof fixturesEnv & { mailerUrl: string; mailerApiKey: string };
 type Received = { authorization: string | undefined; body: Record<string, unknown> };
 
-describe('Welcome e-mail: identity register -> mailer', () => {
+// When it is sent is covered by email-verification.spec.ts (after the address is verified).
+describe('Welcome e-mail: identity -> mailer', () => {
   let identity: Awaited<ReturnType<typeof serve>>;
   let mailer: Awaited<ReturnType<typeof serve>>;
   const received: Received[] = [];
@@ -49,14 +51,12 @@ describe('Welcome e-mail: identity register -> mailer', () => {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, email, password }),
   });
-  const until = async (check: () => boolean) => {
-    for (let i = 0; i < 100 && !check(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
-  };
 
-  it('TC-WELCOME-01: a registration sends one userRegistered event with the new user only', async () => {
-    const response = await register('welcome-user', 'Welcome@Mail.cz');
-    expect(response.status).toBe(201);
-    await until(() => received.length > 0);
+  const welcome = (username: string, email: string) =>
+    MailerClient.welcome({ id: ids.registered, username, email });
+
+  it('TC-WELCOME-01: one userRegistered event with the new user only', async () => {
+    await welcome('welcome-user', 'welcome@mail.cz');
     expect(received).toEqual([{
       authorization: 'Bearer mailer-test-key',
       body: {
@@ -73,21 +73,17 @@ describe('Welcome e-mail: identity register -> mailer', () => {
     expect(received).toEqual([]);
   });
 
-  it('TC-WELCOME-03: a broken mailer does not break the registration; 5xx is tried again, 4xx is not', async () => {
+  it('TC-WELCOME-03: a broken mailer never throws; 5xx is tried again, 4xx is not', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     answer = 503;
-    expect((await register('welcome-retry', 'retry@mail.cz')).status).toBe(201);
-    await until(() => errors.mock.calls.length > 0);
+    await welcome('welcome-retry', 'retry@mail.cz');
     expect(received).toHaveLength(3);
     expect(String(errors.mock.calls[0]?.[0])).toContain(`userRegistered of user ${ids.registered}`);
     expect(JSON.stringify(errors.mock.calls)).not.toContain('retry@mail.cz');
 
-    resetData(passwordHash);
     received.length = 0;
-    errors.mockClear();
     answer = 401;
-    expect((await register('welcome-key', 'key@mail.cz')).status).toBe(201);
-    await until(() => errors.mock.calls.length > 0);
+    await welcome('welcome-key', 'key@mail.cz');
     expect(received).toHaveLength(1);
     errors.mockRestore();
   });

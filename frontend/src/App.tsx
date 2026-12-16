@@ -16,6 +16,7 @@ import NewAssetPage from './pages/NewAssetPage'
 import EditAssetPage from './pages/EditAssetPage'
 import NotFoundPage from './pages/NotFoundPage'
 import ReportDetailPage from './pages/ReportDetailPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 import MyCollectionsPage from './pages/MyCollectionsPage'
 import CollectionDetailPage from './pages/CollectionDetailPage'
 
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="assets/:id" element={<AssetDetailPage />} />
             <Route path="login" element={<AuthPage mode="login" />} />
             <Route path="register" element={<AuthPage mode="register" />} />
+            <Route path="verify-email" element={<VerifyEmailPage />} />
             {/* /my: the owner's workspace; /admin needs the ADMIN role. */}
             <Route element={<RequireAuth />}>
               <Route path="my" element={<Navigate to="/my/assets" replace />} />

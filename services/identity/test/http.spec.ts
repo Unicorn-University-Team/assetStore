@@ -134,7 +134,7 @@ describe('AUTH-3: existing HTTP routes', () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({ id: ids.registered });
     expect(identityDb.user.create).toHaveBeenCalledExactlyOnceWith({ data: {
-      username: 'auth3-new-user', email: 'new@auth3.example.test', passwordHash: expect.any(String),
+      username: 'auth3-new-user', email: 'new@auth3.example.test', passwordHash: expect.any(String), emailVerificationRequired: false,
     } });
     const created = users.get(ids.registered);
     expect(created?.role).toBe('USER');
