@@ -1,12 +1,16 @@
 export const API_URL = '/api'
 
-type ApiErrorBody = { error?: unknown; message?: unknown; details?: unknown }
+type ApiErrorBody = { code?: unknown; error?: unknown; message?: unknown; details?: unknown }
 
 export class ApiError extends Error {
   readonly status: number
 
-  constructor(message: string, status: number) {
+  // Machine-readable reason, only where the UI reacts to it (e.g. "emailNotVerified").
+  readonly code?: string
+
+  constructor(message: string, status: number, code?: string) {
     super(message)
+    this.code = code
     this.name = 'ApiError'
     this.status = status
   }
@@ -25,10 +29,12 @@ async function responseError(response: Response): Promise<ApiError> {
   const rawBody = await response.text().catch(() => '')
   const contentType = response.headers.get('content-type') ?? ''
   let message = ''
+  let code: string | undefined
 
   if (rawBody && contentType.includes('application/json')) {
     try {
       const body = JSON.parse(rawBody) as ApiErrorBody
+      if (typeof body.code === 'string') code = body.code
       if (typeof body.error === 'string') message = body.error
       else if (typeof body.message === 'string') message = body.message
       else if (Array.isArray(body.details)) message = body.details.map(String).join(', ')
@@ -39,7 +45,7 @@ async function responseError(response: Response): Promise<ApiError> {
     message = rawBody.trim().slice(0, 240)
   }
 
-  return new ApiError(message || response.statusText || `Request failed (${response.status})`, response.status)
+  return new ApiError(message || response.statusText || `Request failed (${response.status})`, response.status, code)
 }
 
 function isAbortError(error: unknown): boolean {

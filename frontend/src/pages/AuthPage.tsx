@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { apiPost } from '../api/client'
+import { ApiError, apiPost } from '../api/client'
 import { useAuth } from '../auth/auth-context'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FormField from '../components/FormField'
@@ -19,6 +19,9 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [discardPath, setDiscardPath] = useState<string | null>(null)
+  // The address that still has to be confirmed: after registration, or when login is refused for that reason.
+  const [unverified, setUnverified] = useState('')
+  const [resent, setResent] = useState(false)
   const isRegister = mode === 'register'
   usePageTitle(isRegister ? 'Create account' : 'Log in')
 
@@ -36,6 +39,8 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
+    setUnverified('')
+    setResent(false)
     const cleanEmail = email.trim()
     if (isRegister && !username.trim()) { setError('Enter a username.'); return }
     if (isRegister && username.trim().length > 50) { setError('Username must be 50 characters or fewer.'); return }
@@ -46,7 +51,12 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
     setBusy(true)
     try {
       if (isRegister) {
-        await apiPost('/auth/register', { username: username.trim(), email: cleanEmail, password })
+        const created = await apiPost<{ verificationRequired: boolean }>('/auth/register', { username: username.trim(), email: cleanEmail, password })
+        if (created.verificationRequired) {
+          setUnverified(cleanEmail)
+          setPassword('')
+          return
+        }
         await apiPost('/auth/login', { email: cleanEmail, password })
       } else {
         await apiPost('/auth/login', { email: cleanEmail, password })
@@ -54,9 +64,20 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
       await refreshUser()
       navigate(pathAfterAuth(location.state))
     } catch (cause) {
+      if (cause instanceof ApiError && cause.code === 'emailNotVerified') setUnverified(cleanEmail)
       setError(cause instanceof Error ? cause.message : 'Something went wrong. Please try again.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function resend() {
+    setError('')
+    try {
+      await apiPost('/auth/resend-verification', { email: unverified })
+      setResent(true)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Something went wrong. Please try again.')
     }
   }
 
@@ -76,6 +97,12 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
             <FormField id="email" label="E-mail" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" maxLength={254} required />
             <FormField id="password" label="Password" type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? 'At least 8 characters' : 'Your password'} minLength={isRegister ? 8 : 1} required />
             {error && <InlineError message={error} />}
+            {unverified && (
+              <div className="auth-notice" role="status">
+                <p>{resent ? 'If the account needs it, a new link is on its way to' : 'Open the link we e-mailed to'} <strong>{unverified}</strong>. Check the spam folder too.</p>
+                <button type="button" onClick={resend}>Send the link again</button>
+              </div>
+            )}
             <button type="submit" className="button button-primary auth-submit" disabled={busy}>{busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'} <span>↗</span></button>
           </form>
           <p className="auth-switch-note">{isRegister ? 'Already have an account?' : 'New here?'} <button type="button" onClick={() => leave(isRegister ? '/login' : '/register')}>{isRegister ? 'Log in' : 'Create an account'}</button></p>
