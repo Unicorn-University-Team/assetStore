@@ -80,6 +80,8 @@ services:
       # Welcome e-mail after registration, sent by the mailer on the VPS (README, E-maily (reporty a uvítání)). Empty key = no e-mail.
       MAILER_URL: ${MAILER_URL:-https://notify-assetstore.fellor-horo.org}
       MAILER_API_KEY: ${MAILER_API_KEY:-}
+      # Sign in with Google (docs/auth). Empty = off.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
 
   catalog:
     <<: *service
