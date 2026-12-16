@@ -568,6 +568,10 @@ neposílat a do gitu nepatří. Bez klíčů služba běží, ale přihlášení
 `SEED_ADMIN_PASSWORD`. S `NODE_ENV=development` navíc aktivního a zablokovaného demo uživatele. Spustit se dá
 opakovaně, existující účty nemění.
 
+**Ověření e-mailu a přihlášení přes Google.** S nastaveným mailerem musí nový účet potvrdit e-mail odkazem, než se
+přihlásí. S `GOOGLE_CLIENT_ID` se na přihlašovací stránce objeví tlačítko Google. Endpointy, pravidla a nasazení:
+[docs/auth](docs/auth/README.md).
+
 ## Ochrana zápisu
 
 `POST`, `PUT` a `DELETE` na `/api/assets` smí jen přihlášený uživatel. Catalog ověří access token z cookie
