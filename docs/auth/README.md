@@ -94,7 +94,7 @@ Reset hesla, odpojení účtu Google, mazání neověřených účtů (neověře
 
 | Větev | Úkol | Odhad |
 | --- | --- | --- |
-| `feat/email-verification` | spec, mailer, BE, FE, testy | 6 h |
+| `feat/email-verification` | spec, mailer, BE, FE, testy | 5 h |
 | `feat/google-auth` (navazuje na první) | BE, FE, testy | 5 h |
 
 Po schválení je potřeba doplnit BM a AM (nové use cases a atributy `userAccount`).
