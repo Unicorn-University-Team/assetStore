@@ -17,4 +17,21 @@ export const MailerClient = {
       }),
     });
   },
+
+  // The link with the token that proves the address (docs/auth).
+  verification(
+    user: { id: string; username: string; email: string },
+    verification: { id: string; token: string },
+  ): Promise<void> {
+    return sendMailerEvent({
+      url: env.mailerUrl,
+      apiKey: env.mailerApiKey,
+      label: `emailVerification of user ${user.id}`,
+      body: () => ({
+        type: 'emailVerification',
+        verification,
+        recipients: [{ userId: user.id, email: user.email, username: user.username, role: 'user' }],
+      }),
+    });
+  },
 };

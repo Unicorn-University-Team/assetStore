@@ -7,6 +7,13 @@ import { hashRefreshToken, generateRefreshToken } from "../auth/refreshToken";
 import { signAccessToken } from "../auth/jwt";
 import { env } from "../config/env";
 import { MailerClient } from "../clients/mailer.client";
+import { EmailTokenModel } from "../models/email-token.model";
+import {
+  hashEmailToken,
+  RESEND_AFTER_MS,
+  sendVerification,
+  verificationEnabled,
+} from "../auth/emailVerification";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -64,17 +71,21 @@ export const AuthController = {
     const passwordHash = await argon2.hash(password);
 
     try {
+      const verificationRequired = verificationEnabled();
       const createdUser = await UserModel.create({
         username: username,
         email: email,
         passwordHash: passwordHash,
+        emailVerificationRequired: verificationRequired,
       });
-      // Not awaited: the welcome e-mail must not slow down or fail the registration.
-      void MailerClient.welcome(createdUser);
+      // The welcome e-mail follows the verification. Not awaited: it must not slow down or fail the registration.
+      if (verificationRequired) await sendVerification(createdUser);
+      else void MailerClient.welcome(createdUser);
       return res.status(201).json({
         id: createdUser.id,
         username: createdUser.username,
         email: createdUser.email,
+        verificationRequired,
       });
     } catch (error) {
       if (
@@ -119,6 +130,14 @@ export const AuthController = {
       return res.status(403).json({ error: "Account is suspended." });
     }
 
+    // Only after the password was right, so it does not tell strangers that the account exists.
+    if (user.emailVerificationRequired && !user.emailVerifiedAt) {
+      return res.status(403).json({
+        error: "Confirm your e-mail address first.",
+        code: "emailNotVerified",
+      });
+    }
+
     const refreshToken = generateRefreshToken();
     const refreshTokenHash = hashRefreshToken(refreshToken);
 
@@ -149,6 +168,39 @@ export const AuthController = {
       })
       .status(200)
       .json({ message: "Login successful." });
+  },
+
+  // AM auth/verifyEmail.
+  async verifyEmail(req: Request, res: Response) {
+    const token = req.body?.token;
+    const userId =
+      typeof token === "string" && token.length > 0 && token.length <= 100
+        ? await EmailTokenModel.consume(hashEmailToken(token), new Date())
+        : null;
+    if (userId === null) {
+      return res.status(400).json({ error: "This link is invalid or has expired." });
+    }
+
+    const user = await UserModel.findById(userId);
+    if (user) void MailerClient.welcome(user);
+    return res.status(200).json({ message: "E-mail verified." });
+  },
+
+  // AM auth/resendVerification. The answer is always the same, so it does not tell whether the account exists.
+  async resendVerification(req: Request, res: Response) {
+    const rawEmail = req.body?.email;
+    if (!isValidEmail(rawEmail)) {
+      return res.status(400).json({ error: "Invalid email." });
+    }
+
+    const user = await UserModel.findByEmail(rawEmail.trim().toLowerCase());
+    if (user && user.emailVerificationRequired && !user.emailVerifiedAt && verificationEnabled()) {
+      const last = await EmailTokenModel.findLatest(user.id);
+      if (!last || Date.now() - last.createdAt.getTime() >= RESEND_AFTER_MS) {
+        await sendVerification(user);
+      }
+    }
+    return res.status(202).json({ message: "If the account needs it, a new link is on its way." });
   },
 
   // A visitor without any session cookie is simply not logged in: 200 { user: null } instead of 401, so the

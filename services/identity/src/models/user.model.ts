@@ -41,12 +41,14 @@ export const UserModel = {
     username: string;
     email: string;
     passwordHash: string;
+    emailVerificationRequired: boolean;
   }) {
     return prisma.user.create({
       data: {
         username: data.username,
         email: data.email,
         passwordHash: data.passwordHash,
+        emailVerificationRequired: data.emailVerificationRequired,
       },
     });
   },
