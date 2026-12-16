@@ -3,9 +3,11 @@ import { UserModel } from "../models/user.model";
 import { SessionModel } from "../models/session.model";
 import { Prisma } from "../generated/prisma/client";
 import * as argon2 from "argon2";
+import { randomInt } from "node:crypto";
 import { hashRefreshToken, generateRefreshToken } from "../auth/refreshToken";
 import { signAccessToken } from "../auth/jwt";
 import { env } from "../config/env";
+import { verifyGoogleToken, type GoogleIdentity } from "../auth/google";
 import { MailerClient } from "../clients/mailer.client";
 import { EmailTokenModel } from "../models/email-token.model";
 import {
@@ -38,6 +40,70 @@ function isValidRegistrationPassword(value: unknown): value is string {
 function isValidLoginPassword(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }
+// A free username made from the Google name (the e-mail address is private, so it is not used).
+async function freeUsername(name: string) {
+  const base = name.replace(/\s+/g, " ").trim().slice(0, 45) || "user";
+  let username = base;
+  while (await UserModel.findByUsername(username)) {
+    username = `${base.slice(0, 45)}-${randomInt(1000, 10000)}`;
+  }
+  return username;
+}
+
+// The account of this Google user: already connected, connected now by the address, or new. null = the address
+// belongs to an account that is connected to a different Google account.
+async function googleAccount(google: GoogleIdentity) {
+  const connected = await UserModel.findByGoogleSub(google.sub);
+  if (connected) return connected;
+
+  const sameEmail = await UserModel.findByEmail(google.email);
+  if (sameEmail) {
+    if (sameEmail.googleSub) return null;
+    return UserModel.linkGoogle(sameEmail, google.sub);
+  }
+
+  const created = await UserModel.createWithGoogle({
+    username: await freeUsername(google.name),
+    email: google.email,
+    googleSub: google.sub,
+  });
+  void MailerClient.welcome(created);
+  return created;
+}
+
+// Every successful login, by password or by Google: a new session and its two cookies.
+async function startSession(res: Response, user: { id: string; role: "USER" | "ADMIN" }) {
+  const refreshToken = generateRefreshToken();
+  const refreshTokenHash = hashRefreshToken(refreshToken);
+
+  const refreshTokenLifetimeMs = 30 * 24 * 60 * 60 * 1000;
+  const expiresAt = new Date(Date.now() + refreshTokenLifetimeMs);
+
+  const session = await SessionModel.create({
+    userId: user.id,
+    refreshTokenHash,
+    expiresAt,
+  });
+
+  const token = await signAccessToken(user.id, user.role, session.expiresAt);
+
+  return res
+    .cookie("access_token", token, {
+      httpOnly: true,
+      secure: env.cookieSecure,
+      sameSite: "lax",
+      maxAge: 15 * 60 * 1000,
+    })
+    .cookie("refresh_token", refreshToken, {
+      httpOnly: true,
+      secure: env.cookieSecure,
+      sameSite: "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    })
+    .status(200)
+    .json({ message: "Login successful." });
+}
+
 export const AuthController = {
   async register(req: Request, res: Response) {
     const rawUsername = req.body.username;
@@ -119,7 +185,8 @@ export const AuthController = {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    const isPasswordCorrect = await argon2.verify(user.passwordHash, password);
+    const isPasswordCorrect =
+      user.passwordHash !== null && (await argon2.verify(user.passwordHash, password));
     if (!isPasswordCorrect) {
       return res.status(401).json({
         error: "Invalid email or password.",
@@ -138,36 +205,45 @@ export const AuthController = {
       });
     }
 
-    const refreshToken = generateRefreshToken();
-    const refreshTokenHash = hashRefreshToken(refreshToken);
+    return startSession(res, user);
+  },
 
-    const refreshTokenLifetimeMs = 30 * 24 * 60 * 60 * 1000;
-    const expiresAt = new Date(Date.now() + refreshTokenLifetimeMs);
+  // What the login page needs to know.
+  config(_req: Request, res: Response) {
+    return res.status(200).json({ googleClientId: env.googleClientId });
+  },
 
-    const userId = user.id;
-    const session = await SessionModel.create({
-      userId,
-      refreshTokenHash,
-      expiresAt,
-    });
+  // AM auth/loginWithGoogle: registers on the first visit.
+  async google(req: Request, res: Response) {
+    if (!env.googleClientId) {
+      return res.status(503).json({ error: "Google sign-in is not configured." });
+    }
 
-    const token = await signAccessToken(user.id, user.role, session.expiresAt);
+    const credential = req.body?.credential;
+    const identity =
+      typeof credential === "string" && credential.length > 0 ? await verifyGoogleToken(credential) : null;
+    if (identity === null) {
+      return res.status(401).json({ error: "Google sign-in failed." });
+    }
 
-    return res
-      .cookie("access_token", token, {
-        httpOnly: true,
-        secure: env.cookieSecure,
-        sameSite: "lax",
-        maxAge: 15 * 60 * 1000,
-      })
-      .cookie("refresh_token", refreshToken, {
-        httpOnly: true,
-        secure: env.cookieSecure,
-        sameSite: "lax",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-      })
-      .status(200)
-      .json({ message: "Login successful." });
+    let user;
+    try {
+      user = await googleAccount(identity);
+    } catch (error) {
+      // Two first logins at the same moment: the second one just tries again.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return res.status(409).json({ error: "Please try again." });
+      }
+      throw error;
+    }
+    if (user === null) {
+      return res.status(409).json({ error: "This e-mail is connected to a different Google account." });
+    }
+    if (user.status === "SUSPENDED") {
+      return res.status(403).json({ error: "Account is suspended." });
+    }
+
+    return startSession(res, user);
   },
 
   // AM auth/verifyEmail.

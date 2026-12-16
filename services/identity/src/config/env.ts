@@ -21,4 +21,6 @@ export const env = {
   // Welcome e-mail after registration: the mailer on the VPS (repo assetStore-mailer). Either empty = no e-mail.
   mailerUrl: process.env.MAILER_URL ?? '',
   mailerApiKey: process.env.MAILER_API_KEY ?? '',
+  // OAuth client id (type Web) for "Sign in with Google". Public, not a secret. Empty = Google sign-in off.
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
 };

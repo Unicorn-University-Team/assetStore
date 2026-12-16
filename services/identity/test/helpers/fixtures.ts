@@ -38,7 +38,7 @@ export function resetData(passwordHash: string): void {
   for (const role of ['USER', 'ADMIN'] as const) {
     users.set(ids[role], {
       id: ids[role], username: `auth3-${role.toLowerCase()}`,
-      email: `${role.toLowerCase()}@auth3.example.test`, passwordHash, emailVerifiedAt: null, emailVerificationRequired: false,
+      email: `${role.toLowerCase()}@auth3.example.test`, passwordHash, emailVerifiedAt: null, emailVerificationRequired: false, googleSub: null,
       role, status: 'ACTIVE', confirmedViolations: 0, suspendedAt: null, createdAt: timestamp, updatedAt: timestamp,
     });
   }
@@ -111,7 +111,7 @@ export const identityDb = {
     }),
     create: vi.fn(async ({ data }: { data: Pick<User, 'username' | 'email' | 'passwordHash' | 'emailVerificationRequired'> }) => {
       const user: User = {
-        emailVerifiedAt: null, ...data, id: ids.registered, role: 'USER', status: 'ACTIVE', confirmedViolations: 0, suspendedAt: null,
+        emailVerifiedAt: null, googleSub: null, ...data, id: ids.registered, role: 'USER', status: 'ACTIVE', confirmedViolations: 0, suspendedAt: null,
         createdAt: timestamp, updatedAt: timestamp,
       };
       users.set(user.id, user);

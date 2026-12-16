@@ -138,7 +138,7 @@ describe('AUTH-3: existing HTTP routes', () => {
     } });
     const created = users.get(ids.registered);
     expect(created?.role).toBe('USER');
-    expect(await argon2.verify(created!.passwordHash, password)).toBe(true);
+    expect(await argon2.verify(created!.passwordHash!, password)).toBe(true);
   });
 
   it('registration rejects an existing username with different capitalization', async () => {

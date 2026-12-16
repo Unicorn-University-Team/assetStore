@@ -56,7 +56,7 @@ function isAbortError(error: unknown): boolean {
 
 // Login and register 401s are wrong credentials, not an expired access token.
 // /auth/me is the session probe: a failed refresh means "logged out", not "send the visitor to /login".
-const REFRESH_EXEMPT = new Set(['/auth/login', '/auth/register', '/auth/logout', '/auth/refresh'])
+const REFRESH_EXEMPT = new Set(['/auth/login', '/auth/register', '/auth/google', '/auth/logout', '/auth/refresh'])
 
 let refreshInFlight: Promise<boolean> | null = null
 let onSessionExpired = () => {

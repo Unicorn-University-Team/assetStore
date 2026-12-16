@@ -87,7 +87,7 @@ Reset hesla, odpojení účtu Google, mazání neověřených účtů (neověře
 1. Mailer: zkopírovat `src/` a `test/` do `assetStore-mailer` a nasadit.
 2. Google Cloud Console: OAuth Client ID typu Web, *Authorized JavaScript origins*: adresa webu a
    `http://localhost:5173`.
-3. Server: `GOOGLE_CLIENT_ID` do `.env` vedle `docker-compose.yml`.
+3. Server: nic, Client ID je výchozí hodnota v `docker-compose.yml` (jiné lze dát přes `GOOGLE_CLIENT_ID` v `.env`).
 4. Merge do `main` (CI nasadí a spustí migrace).
 
 ## 8. Rozdělení práce

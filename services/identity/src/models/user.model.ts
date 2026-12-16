@@ -53,6 +53,31 @@ export const UserModel = {
     });
   },
 
+  async findByGoogleSub(googleSub: string) {
+    return await prisma.user.findUnique({ where: { googleSub } });
+  },
+
+  // A new account from Google: the address is already proven and there is no password.
+  async createWithGoogle(data: { username: string; email: string; googleSub: string }) {
+    return prisma.user.create({ data: { ...data, emailVerifiedAt: new Date() } });
+  },
+
+  // Connects Google to the account with the same address. If the address was never proven, somebody else may have
+  // registered it: then the password and every session are dropped, so only the Google owner can get in.
+  async linkGoogle(user: { id: string; emailVerifiedAt: Date | null }, googleSub: string) {
+    const unproven = user.emailVerifiedAt === null;
+    return prisma.$transaction(async (tx) => {
+      if (unproven) {
+        await tx.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+        await tx.emailToken.deleteMany({ where: { userId: user.id } });
+      }
+      return tx.user.update({
+        where: { id: user.id },
+        data: { googleSub, ...(unproven ? { passwordHash: null, emailVerifiedAt: new Date() } : {}) },
+      });
+    });
+  },
+
   // Usernames for other services (GET /internal/users).
   async findUsernames(ids: string[]) {
     return await prisma.user.findMany({

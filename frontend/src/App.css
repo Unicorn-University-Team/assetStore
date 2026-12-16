@@ -453,3 +453,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-table code { font-size: 11px; }
 .auth-notice { padding: 12px 14px; border-radius: 3px; background: #f0f3ff; color: #333; font-size: 11px; line-height: 1.6; }.auth-notice p { margin: 0 0 6px; }.auth-notice button { padding: 0; border: 0; color: #3355e0; background: none; font-size: inherit; font-weight: 700; cursor: pointer; }
 .verify-page { display: grid; justify-items: center; gap: 18px; padding: 80px 20px; text-align: center; }
+.google-signin { display: flex; justify-content: center; margin-top: 16px; }
