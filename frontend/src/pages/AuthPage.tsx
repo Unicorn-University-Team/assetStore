@@ -4,6 +4,7 @@ import { ApiError, apiPost } from '../api/client'
 import { useAuth } from '../auth/auth-context'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FormField from '../components/FormField'
+import GoogleSignIn from '../components/GoogleSignIn'
 import InlineError from '../components/InlineError'
 import { usePageTitle } from '../usePageTitle'
 
@@ -81,6 +82,20 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
     }
   }
 
+  async function signInWithGoogle(credential: string) {
+    setError('')
+    setBusy(true)
+    try {
+      await apiPost('/auth/google', { credential })
+      await refreshUser()
+      navigate(pathAfterAuth(location.state))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Something went wrong. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   // Already logged in: nothing to do here. Not while this form is logging in, it navigates on its own.
   if (status === 'ready' && user && !busy) return <Navigate to={pathAfterAuth(location.state)} replace />
 
@@ -105,6 +120,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
             )}
             <button type="submit" className="button button-primary auth-submit" disabled={busy}>{busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'} <span>↗</span></button>
           </form>
+          <GoogleSignIn onCredential={signInWithGoogle} />
           <p className="auth-switch-note">{isRegister ? 'Already have an account?' : 'New here?'} <button type="button" onClick={() => leave(isRegister ? '/login' : '/register')}>{isRegister ? 'Log in' : 'Create an account'}</button></p>
         </section>
       </div>
