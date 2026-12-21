@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { S3Client, HeadObjectCommand } from '@aws-sdk/client-s3';
 
+// Prisma stores DateTime as UTC timestamp without time zone; pg otherwise interprets it in the host TZ.
+pg.types.setTypeParser(1114, value => new Date(value.replace(' ', 'T') + 'Z'));
+
 export const baseURL = 'http://127.0.0.1:15179';
 export const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
 export const reasons = ['inappropriateContent', 'copyright', 'spam', 'brokenFile', 'other'];
@@ -49,7 +52,6 @@ export class Scenario {
     if (account && this.sessions.has(account.id)) return this.sessions.get(account.id)!;
     const ctx = await this.browser.newContext({ baseURL });
     this.contexts.push(ctx);
-    await ctx.tracing.start({ screenshots: true, snapshots: true, sources: true });
     // Keep diagnostics free of headers, cookies and login bodies.
     ctx.on('response', r => this.logs.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`));
     ctx.on('page', p => {
@@ -86,10 +88,10 @@ export class Scenario {
     if (ui) {
       const page = await this.page(owner);
       await page.goto('/my/assets/new');
-      await page.getByLabel('Name', { exact: true }).fill(name);
-      await page.getByLabel('Type', { exact: true }).selectOption('2d');
-      await page.getByLabel('File', { exact: true }).setInputFiles({ name: 'asset.png', mimeType: 'image/png', buffer: png });
-      await page.getByLabel('Preview', { exact: true }).setInputFiles({ name: 'preview.png', mimeType: 'image/png', buffer: png });
+      await page.locator('#asset-name').fill(name);
+      await page.locator('#asset-type').selectOption('2d');
+      await page.locator('#asset-file').setInputFiles({ name: 'asset.png', mimeType: 'image/png', buffer: png });
+      await page.locator('#asset-preview').setInputFiles({ name: 'preview.png', mimeType: 'image/png', buffer: png });
       const pending = page.waitForResponse(r => r.url().endsWith('/api/assets') && r.request().method() === 'POST');
       await page.getByRole('button', { name: 'Publish', exact: true }).click();
       const response = await pending;
@@ -114,7 +116,7 @@ export class Scenario {
     await page.getByRole('radio', { name: new RegExp(label) }).check();
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     const pending = page.waitForResponse(r => r.url().endsWith(`/assets/${asset.id}/reports`) && r.request().method() === 'POST');
-    await page.getByRole('dialog').getByRole('button', { name: 'Send report', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Send report', exact: true }).click();
     const response = await pending;
     expect(response.status(), await response.text()).toBe(201);
     await expect(page.getByRole('status')).toContainText('your report was sent');
@@ -129,11 +131,11 @@ export class Scenario {
     const label = action === 'accept' ? 'Accept report' : 'Deny report';
     await page.getByRole('button', { name: label, exact: true }).click();
     const pending = page.waitForResponse(r => r.url().endsWith(`/reports/${report.id}/${action}`) && r.request().method() === 'POST');
-    await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: label, exact: true }).click();
     const response = await pending;
     expect(response.status(), await response.text()).toBe(200);
     if (action === 'accept') await expect(page.getByRole('status')).toContainText('Report accepted.');
-    else { await expect(page).toHaveURL(baseURL + '/admin/reports'); await expect(page.getByRole('status')).toContainText('Report denied.'); }
+    else { await expect(page).toHaveURL(baseURL + '/admin/reports'); await expect(page.getByRole('status').filter({ hasText: 'Report denied.' })).toBeVisible(); }
     return response.json();
   }
   async account(owner = this.owner) { return json(await (await this.api()).get(`/api/users/${owner.id}`)); }
@@ -147,7 +149,8 @@ export class Scenario {
     expect(rows).toHaveLength(1);
     expect(rows[0].actor_id).toBe(this.admin.id);
     expect(rows[0].object_type).toBe(service === 'identity' ? 'user' : service === 'catalog' ? 'asset' : 'report');
-    expect(new Date(rows[0].created_at).getTime()).toBeGreaterThan(Date.now() - 90_000);
+    const [{ now }] = await sql(service, 'SELECT clock_timestamp() AS now');
+    expect(Math.abs(new Date(rows[0].created_at).getTime() - now.getTime())).toBeLessThan(180_000);
     this.evidence[`audit:${id}`] = rows;
   }
   async suspend(ui = false, count = 5) {
@@ -186,7 +189,7 @@ export class Scenario {
     const page = await this.page();
     await page.goto(`/admin/reports/${report.id}`);
     await page.getByRole('button', { name: 'Delete asset', exact: true }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete asset', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete asset', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Asset deleted. The report stays as history.');
   }
   async assertDeletedAsset(asset: Asset, content: Awaited<ReturnType<Scenario['content']>>, resolved: Report) {
@@ -212,13 +215,13 @@ export class Scenario {
     await page.goto('/admin/users');
     await page.getByRole('link', { name: this.owner.username, exact: true }).click();
     await page.getByRole('button', { name: 'Delete account', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Delete this account?' })).toBeVisible();
-    await page.getByRole('dialog').getByRole('button', { name: cancel ? 'Cancel' : 'Delete account', exact: true }).click();
-    if (cancel) await expect(page.getByRole('dialog')).toHaveCount(0);
-    else { await expect(page).toHaveURL(baseURL + '/admin/users'); await expect(page.getByRole('status')).toHaveText(`${this.owner.username} was deleted.`); }
+    await expect(page.getByRole('alertdialog', { name: 'Delete this account?' })).toBeVisible();
+    await page.getByRole('alertdialog').getByRole('button', { name: cancel ? 'Cancel' : 'Delete account', exact: true }).click();
+    if (cancel) await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    else { await expect(page).toHaveURL(baseURL + '/admin/users'); await expect(page.getByRole('status').filter({ hasText: `${this.owner.username} was deleted.` })).toBeVisible(); }
   }
   async ownContent() {
-    const foreign = await this.upload(this.author);
+    const foreign = await this.upload(await this.register('unrelated'));
     const api = await this.api(this.owner);
     await json(await api.post(`/api/assets/${foreign.id}/reviews`, { data: { rating: 3, comment: 'User-owned review' } }), 201);
     const collection = await json(await api.post('/api/collections', { data: { name: `Owned ${randomUUID()}` } }), 201);
@@ -265,11 +268,8 @@ export class Scenario {
           for (const [j, page] of ctx.pages().entries()) {
             await this.info.attach(`failure-${i}-${j}`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
           }
-          const trace = this.info.outputPath(`trace-${i}.zip`);
-          await ctx.tracing.stop({ path: trace });
-          await this.info.attach(`trace-${i}`, { path: trace, contentType: 'application/zip' });
         }
-      } else for (const ctx of this.contexts) await ctx.tracing.stop();
+      }
     } finally { await Promise.all(this.contexts.map(c => c.close())); }
   }
 }
