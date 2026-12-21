@@ -16,9 +16,17 @@
     "typecheck": "npm run typecheck --workspaces",
     "test:auth3": "vitest run services/identity/test",
     "typecheck:auth3": "npm run typecheck:tests -w @assetstore/identity",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "playwright test",
+    "e2e:serve": "node e2e/environment.mjs serve",
+    "e2e:down": "node e2e/environment.mjs down",
+    "e2e:report": "playwright show-report",
+    "e2e:typecheck": "tsc -p e2e/tsconfig.json"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/pg": "^8.23.1",
+    "s3rver": "^3.7.1",
     "vitest": "^5.1.0"
   }
 }
