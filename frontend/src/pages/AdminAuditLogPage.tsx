@@ -59,6 +59,9 @@ export default function AdminAuditLogPage() {
   // The backend accepts only a uuid here; a half-typed id asks for nothing instead of a 400.
   const idsValid = isAuditId(filter.objectId) && isAuditId(filter.actorId)
   const key = `${filter.action}|${filter.objectType}|${filter.objectId}|${filter.actorId}`
+  // The ID fields keep their own text: the URL updates a moment later, and a field that follows it would drop
+  // characters typed in between.
+  const [draft, setDraft] = useState({ objectId: params.get('objectId') ?? '', actorId: params.get('actorId') ?? '' })
   const [loaded, setLoaded] = useState<{ key: string; items: AuditLogEntry[]; nextCursor: string | null; error: string } | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
   const [retryKey, setRetryKey] = useState(0)
@@ -102,10 +105,13 @@ export default function AdminAuditLogPage() {
   const error = loading ? '' : loaded.error
 
   function change(name: keyof AuditLogFilter, value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set(name, value)
-    else next.delete(name)
-    setParams(next)
+    if (name === 'objectId' || name === 'actorId') setDraft((previous) => ({ ...previous, [name]: value }))
+    setParams((previous) => {
+      const next = new URLSearchParams(previous)
+      if (value.trim()) next.set(name, value.trim())
+      else next.delete(name)
+      return next
+    }, { replace: true })
   }
 
   function retry() {
@@ -142,7 +148,7 @@ export default function AdminAuditLogPage() {
           Object ID
           <input
             type="text"
-            value={params.get('objectId') ?? ''}
+            value={draft.objectId}
             placeholder="uuid of the asset, report or user"
             spellCheck={false}
             aria-invalid={!isAuditId(filter.objectId)}
@@ -153,7 +159,7 @@ export default function AdminAuditLogPage() {
           Done by (user ID)
           <input
             type="text"
-            value={params.get('actorId') ?? ''}
+            value={draft.actorId}
             placeholder="uuid of the user"
             spellCheck={false}
             aria-invalid={!isAuditId(filter.actorId)}
