@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './client'
+import { apiDelete, apiGet, apiPost } from './client'
 
 export type CollectionSummary = {
   id: string
@@ -48,4 +48,9 @@ export async function getCollection(id: string, page = 1, signal?: AbortSignal):
 // US-11: the owner adds a published asset to one of their collections.
 export function addAssetToCollection(collectionId: string, assetId: string): Promise<void> {
   return apiPost(`/collections/${encodeURIComponent(collectionId)}/assets`, { assetId }).then(() => undefined)
+}
+
+// US-11.1: the owner takes an asset out of the collection. The asset itself stays in the catalogue.
+export function removeAssetFromCollection(collectionId: string, assetId: string): Promise<void> {
+  return apiDelete(`/collections/${encodeURIComponent(collectionId)}/assets/${encodeURIComponent(assetId)}`)
 }
