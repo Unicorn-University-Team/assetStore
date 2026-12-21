@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { describeFailure } from '../api/client'
 import { listReports, reasonLabel, type Report, type ReportPage } from '../api/reports'
-import { deleteUser, getUser, type UserAccount } from '../api/users'
+import { canDeleteAccount, deleteUser, getUser, MAX_CONFIRMED_VIOLATIONS, type UserAccount } from '../api/users'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable, { type Column } from '../components/DataTable'
 import InlineError from '../components/InlineError'
@@ -133,7 +133,12 @@ export default function AdminUserPage() {
   }
   if (!user) return <main className="content-width page-state"><StatusMessage kind="loading" title="Loading account" /></main>
 
-  const canDelete = user.status === 'SUSPENDED' && user.role !== 'ADMIN'
+  const canDelete = canDeleteAccount(user)
+  const deleteBlocked =
+    user.role === 'ADMIN' ? 'An admin account cannot be deleted.'
+    : user.status !== 'SUSPENDED' ? 'Only a suspended account can be deleted.'
+    : !canDelete ? `Only an account with at least ${MAX_CONFIRMED_VIOLATIONS} confirmed violations can be deleted.`
+    : ''
   const reports = historyCurrent?.result?.items ?? []
 
   return (
@@ -154,6 +159,7 @@ export default function AdminUserPage() {
         <div><dt>Status</dt><dd><StatusBadge status={user.status} /></dd></div>
         <div><dt>Confirmed violations</dt><dd>{user.confirmedViolations}</dd></div>
       </dl>
+      {deleteBlocked && <p className="history-note">{deleteBlocked}</p>}
       <h2 className="history-heading">Violation history</h2>
       {!historyCurrent && <p className="history-note">Loading violation history…</p>}
       {historyCurrent?.error && (
