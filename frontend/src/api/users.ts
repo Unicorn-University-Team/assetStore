@@ -1,6 +1,15 @@
 import { apiDelete, apiGet } from './client'
 
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED'
+
+// Same as MAX_CONFIRMED_VIOLATIONS in services/identity/src/models/user.model.ts: at this many the account is
+// suspended, and only such an account can be deleted.
+export const MAX_CONFIRMED_VIOLATIONS = 5
+
+// US-8, user/delete: every condition the backend checks (not an admin, suspended, enough confirmed violations).
+export function canDeleteAccount(user: Pick<UserAccount, 'role' | 'status' | 'confirmedViolations'>): boolean {
+  return user.role !== 'ADMIN' && user.status === 'SUSPENDED' && user.confirmedViolations >= MAX_CONFIRMED_VIOLATIONS
+}
 export type UserStatusFilter = 'active' | 'suspended'
 
 // AM user/list and user/get. status is the stored enum (ACTIVE, SUSPENDED).
