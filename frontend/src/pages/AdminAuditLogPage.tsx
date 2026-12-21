@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
-  AUDIT_ACTIONS, AUDIT_OBJECT_TYPES, listAuditLog, type AuditLogEntry, type AuditLogFilter,
+  AUDIT_ACTIONS, AUDIT_OBJECT_TYPES, isAuditId, listAuditLog, type AuditLogEntry, type AuditLogFilter,
 } from '../api/auditLog'
 import { describeFailure } from '../api/client'
 import DataTable, { type Column } from '../components/DataTable'
@@ -50,8 +50,15 @@ const COLUMNS: Column<AuditLogEntry>[] = [
 // The audit log of all services, newest first (README, Audit log). Cursor paging: "Load more" appends older entries.
 export default function AdminAuditLogPage() {
   const [params, setParams] = useSearchParams()
-  const filter: AuditLogFilter = { action: params.get('action') ?? '', objectType: params.get('objectType') ?? '' }
-  const key = `${filter.action}|${filter.objectType}`
+  const filter: AuditLogFilter = {
+    action: params.get('action') ?? '',
+    objectType: params.get('objectType') ?? '',
+    objectId: (params.get('objectId') ?? '').trim(),
+    actorId: (params.get('actorId') ?? '').trim(),
+  }
+  // The backend accepts only a uuid here; a half-typed id asks for nothing instead of a 400.
+  const idsValid = isAuditId(filter.objectId) && isAuditId(filter.actorId)
+  const key = `${filter.action}|${filter.objectType}|${filter.objectId}|${filter.actorId}`
   const [loaded, setLoaded] = useState<{ key: string; items: AuditLogEntry[]; nextCursor: string | null; error: string } | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
   const [retryKey, setRetryKey] = useState(0)
@@ -64,8 +71,12 @@ export default function AdminAuditLogPage() {
   }, [key])
 
   useEffect(() => {
+    if (!idsValid) {
+      setLoaded({ key, items: [], nextCursor: null, error: '' })
+      return
+    }
     const controller = new AbortController()
-    listAuditLog({ action: filter.action, objectType: filter.objectType }, cursor, controller.signal)
+    listAuditLog(filter, cursor, controller.signal)
       .then((page) => {
         setLoaded((previous) => ({
           key,
@@ -127,17 +138,40 @@ export default function AdminAuditLogPage() {
             {AUDIT_OBJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
         </label>
+        <label>
+          Object ID
+          <input
+            type="text"
+            value={params.get('objectId') ?? ''}
+            placeholder="uuid of the asset, report or user"
+            spellCheck={false}
+            aria-invalid={!isAuditId(filter.objectId)}
+            onChange={(event) => change('objectId', event.target.value)}
+          />
+        </label>
+        <label>
+          Done by (user ID)
+          <input
+            type="text"
+            value={params.get('actorId') ?? ''}
+            placeholder="uuid of the user"
+            spellCheck={false}
+            aria-invalid={!isAuditId(filter.actorId)}
+            onChange={(event) => change('actorId', event.target.value)}
+          />
+        </label>
       </div>
+      {!idsValid && <p className="audit-id-hint" role="alert">An ID must be a full uuid, for example 3f2b8c1e-5a47-4d0e-9b1a-7c6d2e8f4a10.</p>}
       {loading && <StatusMessage kind="loading" title="Loading the audit log" />}
       {!loading && error && (
         <StatusMessage kind="error" title="Could not load the audit log" message={error}>
           <button type="button" className="button button-primary" onClick={retry}>Try again</button>
         </StatusMessage>
       )}
-      {!loading && !error && !items.length && (
+      {!loading && !error && idsValid && !items.length && (
         <StatusMessage kind="empty" title="No entries" message="Nothing has been logged for this filter yet." />
       )}
-      {!loading && !error && items.length > 0 && (
+      {!loading && !error && idsValid && items.length > 0 && (
         <DataTable columns={COLUMNS} rows={items} getRowKey={(entry) => `${entry.service}:${entry.id}`} className="plain" />
       )}
       {!loading && !error && loaded.nextCursor && (
