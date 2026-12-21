@@ -30,6 +30,9 @@ export type Report = {
   createdAt: string
   decidedById: string | null
   decidedAt: string | null
+  // Only report/get: whether the asset still exists and the account status of its owner (null: no owner).
+  assetExists?: boolean
+  assetOwnerStatus?: 'ACTIVE' | 'SUSPENDED' | null
 }
 
 type ReportListResponse = {

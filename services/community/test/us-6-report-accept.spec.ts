@@ -1,11 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HttpError } from '@assetstore/shared';
 import { close, request, serve } from '../../catalog/test/helpers/http';
 import { auditLog, communityPrisma, cookieFor, identityClient, reports, seedReport, violations } from './helpers/us6-data';
 
 vi.mock('../src/config/env', async () => ({ env: (await import('./helpers/us6-data.js')).testEnv }));
 vi.mock('../src/db/prisma', async () => ({ prisma: (await import('./helpers/us6-data.js')).communityPrisma }));
 vi.mock('../src/clients/identity.client', async () => ({ IdentityClient: (await import('./helpers/us6-data.js')).identityClient }));
+
+// Accepting asks catalog whether the asset still exists (AM report/accept, US-6).
+const catalogClient = vi.hoisted(() => ({ assetExists: vi.fn(), assetSummaries: vi.fn() }));
+vi.mock('../src/clients/catalog.client', () => ({ CatalogClient: catalogClient }));
 
 import { app } from '../src/app';
 
@@ -20,6 +25,7 @@ describe('US-6 — admin accepts a report (AM report/accept)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    catalogClient.assetExists.mockResolvedValue(true);
     reports.clear();
     auditLog.length = 0;
     violations.clear();
@@ -142,5 +148,25 @@ describe('US-6 — admin accepts a report (AM report/accept)', () => {
     expect(response.status).toBe(404);
     expect(identityClient.removeViolation).toHaveBeenCalledExactlyOnceWith(ownerId, report.id);
     expect(violations.get(ownerId)?.size ?? 0).toBe(0);
+  });
+
+  it('TC-US6-11: the asset no longer exists → 409, no violation is added and the report stays open', async () => {
+    const report = seedReport(ownerId);
+    catalogClient.assetExists.mockResolvedValueOnce(false);
+    const response = await accept(report.id);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'The reported asset no longer exists, so the report cannot be accepted' });
+    expect(reports.get(report.id)?.status).toBe('open');
+    expect(identityClient.addViolation).not.toHaveBeenCalled();
+    expect(auditLog).toEqual([]);
+  });
+
+  it('TC-US6-12: catalog unavailable → its error is passed on, nothing changes', async () => {
+    const report = seedReport(ownerId);
+    catalogClient.assetExists.mockRejectedValueOnce(new HttpError(503, 'Catalog is unavailable'));
+    const response = await accept(report.id);
+    expect(response.status).toBe(503);
+    expect(reports.get(report.id)?.status).toBe('open');
+    expect(identityClient.addViolation).not.toHaveBeenCalled();
   });
 });

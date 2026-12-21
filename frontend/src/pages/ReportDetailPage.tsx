@@ -97,7 +97,7 @@ export default function ReportDetailPage() {
       await deleteAsset(assetId)
       setConfirming(null)
       // A resolved report stays as history, now without the asset.
-      setLoaded({ id, report: { ...report, assetId: null }, error: '', status: 0 })
+      setLoaded({ id, report: { ...report, assetId: null, assetExists: false }, error: '', status: 0 })
       setNotice('Asset deleted. The report stays as history.')
     } catch (cause) {
       setConfirming(null)
@@ -157,6 +157,9 @@ export default function ReportDetailPage() {
         <ReportStatusBadge status={report.status} />
       </div>
       {actionError && <InlineError message={actionError} />}
+      {report.status === 'open' && report.assetExists === false && (
+        <InlineError message="The reported asset no longer exists, so this report can only be denied." />
+      )}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       <dl className="report-facts">
         <div>
@@ -171,7 +174,14 @@ export default function ReportDetailPage() {
         </div>
         <div>
           <dt>Owner</dt>
-          <dd>{report.assetOwnerName ?? 'Unknown'}</dd>
+          <dd>
+            {report.assetOwnerName ?? 'Unknown'}
+            {report.assetOwnerStatus && (
+              <> <span className={`account-status ${report.assetOwnerStatus === 'SUSPENDED' ? 'status-suspended' : 'status-active'}`}>
+                {report.assetOwnerStatus === 'SUSPENDED' ? 'suspended' : 'active'}
+              </span></>
+            )}
+          </dd>
         </div>
         <div>
           <dt>Reported by</dt>
@@ -196,7 +206,7 @@ export default function ReportDetailPage() {
         <Link className="button button-secondary" to="/admin/reports">Back to the reports</Link>
         {report.status === 'open' && (
           <>
-            <button type="button" className="button button-primary" onClick={() => setConfirming('accept')} disabled={busy}>
+            <button type="button" className="button button-primary" onClick={() => setConfirming('accept')} disabled={busy || report.assetExists === false}>
               Accept report
             </button>
             <button type="button" className="button button-secondary" onClick={() => setConfirming('deny')} disabled={busy}>
@@ -205,8 +215,15 @@ export default function ReportDetailPage() {
           </>
         )}
         {report.status === 'resolved' && report.assetId && (
-          <button type="button" className="button button-secondary" onClick={() => setConfirming('deleteAsset')} disabled={busy}>Delete asset</button>
-          )}
+          <button type="button" className="button button-secondary" onClick={() => setConfirming('deleteAsset')} disabled={busy || report.assetExists === false}>Delete asset</button>
+        )}
+        {report.status === 'resolved' && report.assetOwnerId && (
+          report.assetOwnerStatus === 'SUSPENDED' ? (
+            <Link className="button button-secondary" to={`/admin/users/${encodeURIComponent(report.assetOwnerId)}`}>Open owner</Link>
+          ) : (
+            <button type="button" className="button button-secondary" disabled title="The owner can be opened for deletion only when suspended">Open owner</button>
+          )
+        )}
       </div>
       {confirming === 'accept' && (
         <ConfirmDialog

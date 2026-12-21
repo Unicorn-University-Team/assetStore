@@ -130,6 +130,11 @@ export const ReportController = {
     const adminId: string = res.locals.userId;
     const report = await findReport(req.params.id);
     if (report.status !== 'open') throw new HttpError(409, `The report is already ${report.status}`);
+    // The asset may have been deleted since the report was filed: then there is nothing left to judge.
+    // A failure of catalog is an error (502/503), not "the asset is gone".
+    if (!report.assetId || !(await CatalogClient.assetExists(report.assetId))) {
+      throw new HttpError(409, 'The reported asset no longer exists, so the report cannot be accepted');
+    }
 
     // AM step 4, then step 5; if step 5 fails, step 6 takes the violation back.
     const owner = await IdentityClient.addViolation(report.assetOwnerId, report.id);
