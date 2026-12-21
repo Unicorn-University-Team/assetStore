@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { describeFailure } from '../api/client'
 import { assetTypeLabel } from '../api/assets'
-import { getCollection, type CollectionAssetPage } from '../api/collections'
+import { getCollection, removeAssetFromCollection, type CollectionAssetPage, type CollectionAssetSummary } from '../api/collections'
+import ConfirmDialog from '../components/ConfirmDialog'
 import Pagination from '../components/Pagination'
 import AssetTypeIcon from '../components/AssetTypeIcon'
 import StatusMessage from '../components/StatusMessage'
@@ -15,6 +16,10 @@ export default function CollectionDetailPage() {
   const [loaded, setLoaded] = useState<{ key: string; data?: CollectionAssetPage; error?: string; status?: number } | null>(null)
   const [retryKey, setRetryKey] = useState(0)
   const key = `${id}:${requestedPage}`
+  const [removing, setRemoving] = useState<CollectionAssetSummary | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [removeError, setRemoveError] = useState('')
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -32,6 +37,37 @@ export default function CollectionDetailPage() {
   const collection = current?.data?.collection
   const missing = current?.status === 400 || current?.status === 403 || current?.status === 404
   usePageTitle(collection?.name ?? (missing ? 'Collection not found' : 'Collection'))
+
+  const cancelRemove = useCallback(() => {
+    setRemoving(null)
+    setRemoveError('')
+  }, [])
+
+  // US-11.1: takes the asset out of this collection only; it stays in the catalogue.
+  async function confirmRemove() {
+    if (busy || !removing) return
+    setBusy(true)
+    setRemoveError('')
+    try {
+      await removeAssetFromCollection(id, removing.id)
+      setNotice(`“${removing.name}” was removed from the collection.`)
+      setRemoving(null)
+      // The last asset of a page that is not the first: go back one page, otherwise reload this one.
+      if (requestedPage > 1 && current?.data?.collection.assetList.length === 1) changePage(requestedPage - 1)
+      else setRetryKey((value) => value + 1)
+    } catch (cause: unknown) {
+      const failure = describeFailure(cause, 'The asset could not be removed.')
+      if (failure.status === 404) {
+        // Already gone (another tab): just show the current state.
+        setRemoving(null)
+        setRetryKey((value) => value + 1)
+      } else {
+        setRemoveError(failure.message)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
 
   function changePage(page: number) {
     setSearchParams(page === 1 ? {} : { page: String(page) })
@@ -69,6 +105,7 @@ export default function CollectionDetailPage() {
         <p className="workspace-count">{current.data?.total ?? 0} {(current.data?.total ?? 0) === 1 ? 'asset' : 'assets'}</p>
       </header>
 
+      {notice && <p className="admin-notice" role="status">{notice}</p>}
       {current.data?.total === 0 ? (
         <StatusMessage kind="empty" title="This collection is empty">{backLink}</StatusMessage>
       ) : current.data?.collection.assetList.length === 0 ? (
@@ -85,11 +122,31 @@ export default function CollectionDetailPage() {
                   <span className="collection-asset-copy"><strong>{asset.name}</strong><span>{assetTypeLabel(asset.type)}</span></span>
                   <span className="collection-asset-open">View asset</span>
                 </Link>
+                <button
+                  type="button"
+                  className="button button-secondary collection-asset-remove"
+                  onClick={() => { setNotice(''); setRemoveError(''); setRemoving(asset) }}
+                  aria-label={`Remove ${asset.name} from this collection`}
+                >
+                  Remove
+                </button>
               </li>
             ))}
           </ul>
           {current.data && <Pagination page={current.data.page} pageSize={current.data.pageSize} total={current.data.total} onChange={changePage} label="Collection pages" />}
         </>
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={`Remove “${removing.name}”?`}
+          message={`It will be taken out of “${collection.name}”. The asset itself stays in the catalogue.`}
+          confirmLabel={busy ? 'Removing…' : 'Remove'}
+          cancelLabel="Keep it"
+          busy={busy}
+          error={removeError}
+          onCancel={cancelRemove}
+          onConfirm={() => { void confirmRemove() }}
+        />
       )}
     </main>
   )
