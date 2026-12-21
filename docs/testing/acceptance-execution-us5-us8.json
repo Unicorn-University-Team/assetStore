@@ -1,0 +1,5014 @@
+{
+  "branch": "test/e2e-acceptance-us5-us8",
+  "testedCommit": "e9fa18b2b7798688969c781991a29f9aa97cf41a",
+  "applicationBaseCommit": "65b200a",
+  "runs": [
+    {
+      "label": "first-complete-verification",
+      "stats": {
+        "startTime": "2026-12-21T18:43:40.049Z",
+        "duration": 51628.609,
+        "expected": 51,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "label": "repeat-from-reset-databases",
+      "stats": {
+        "startTime": "2026-12-21T18:46:50.808Z",
+        "duration": 52146.626,
+        "expected": 51,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    }
+  ],
+  "cases": {
+    "TC-US6-14": {
+      "status": "FAIL",
+      "durationMs": 1482,
+      "startedAt": "2026-12-21T18:46:56.016Z",
+      "error": "Error: Business Model US-3 A4: the asset must remain available when related data cannot be deleted\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 200\nReceived: 404",
+      "attachments": [
+        {
+          "name": "screenshot",
+          "path": "test-results/moderation-failure-TC-US6--e3565-t-retain-the-reported-asset/test-failed-1.png"
+        },
+        {
+          "name": "error-context",
+          "path": "test-results/moderation-failure-TC-US6--e3565-t-retain-the-reported-asset/error-context.md"
+        },
+        {
+          "name": "trace",
+          "path": "test-results/moderation-failure-TC-US6--e3565-t-retain-the-reported-asset/trace.zip"
+        }
+      ],
+      "state": {
+        "content-before:4359399a-3126-4419-93d3-ef9b1d427cbd": {
+          "stored": {
+            "id": "4359399a-3126-4419-93d3-ef9b1d427cbd",
+            "name": "Acceptance 8f32e21e-dfa9-4481-b23b-358286b05d16",
+            "description": "",
+            "type": "2d",
+            "file_key": "assets/de0fcb1d-efaf-48c5-b0fa-3ee7c1ae5062",
+            "file_name": "asset.png",
+            "file_size": 68,
+            "content_type": "image/png",
+            "download_count": 0,
+            "created_at": "2026-12-21T18:46:56.553Z",
+            "updated_at": "2026-12-21T18:46:56.553Z",
+            "owner_id": "ce4696a0-1e37-407c-a4fb-45c3a69f0527",
+            "preview_key": "previews/7a14bc06-aba7-4c0a-86f1-65691fe2bafb",
+            "preview_content_type": "image/png"
+          },
+          "collection": {
+            "id": "e7c7ead2-c2ab-408f-87c9-eaa65b2d5de2",
+            "ownerId": "d9d0fb8e-116f-4bf6-8131-35385af8be45",
+            "name": "Collection 088824c7-845e-4bd5-90d3-84d503a36aec",
+            "description": "",
+            "createdAt": "2026-12-21T18:46:56.806Z"
+          },
+          "rejected": {
+            "id": "4b00a476-9334-4109-aa89-d87bca52aa76",
+            "assetId": "4359399a-3126-4419-93d3-ef9b1d427cbd",
+            "assetName": "Acceptance 8f32e21e-dfa9-4481-b23b-358286b05d16",
+            "assetOwnerId": "ce4696a0-1e37-407c-a4fb-45c3a69f0527",
+            "authorId": "d9d0fb8e-116f-4bf6-8131-35385af8be45",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:46:56.833Z",
+            "decidedAt": null,
+            "decidedById": null
+          },
+          "open": {
+            "id": "0c67e596-ee31-453d-8f99-8d9abd9c03bc",
+            "assetId": "4359399a-3126-4419-93d3-ef9b1d427cbd",
+            "assetName": "Acceptance 8f32e21e-dfa9-4481-b23b-358286b05d16",
+            "assetOwnerId": "ce4696a0-1e37-407c-a4fb-45c3a69f0527",
+            "authorId": "d9d0fb8e-116f-4bf6-8131-35385af8be45",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:46:56.848Z",
+            "decidedAt": null,
+            "decidedById": null
+          }
+        },
+        "report:2eea539b-e1a7-4eca-b56c-ed18949a688b": [
+          {
+            "id": "2eea539b-e1a7-4eca-b56c-ed18949a688b",
+            "asset_id": "4359399a-3126-4419-93d3-ef9b1d427cbd",
+            "asset_owner_id": "ce4696a0-1e37-407c-a4fb-45c3a69f0527",
+            "author_id": "d9d0fb8e-116f-4bf6-8131-35385af8be45",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:46:56.781Z",
+            "created_at": "2026-12-21T18:46:56.688Z",
+            "asset_name": "Acceptance 8f32e21e-dfa9-4481-b23b-358286b05d16"
+          }
+        ],
+        "asset-deletion-failure": {
+          "deletionResponse": 502,
+          "assetResponse": 404,
+          "assetRows": [],
+          "reviews": [
+            {
+              "id": "b198da47-66bf-42ba-bfa4-70e8402c3b01"
+            }
+          ],
+          "report": {
+            "id": "2eea539b-e1a7-4eca-b56c-ed18949a688b",
+            "asset_id": "4359399a-3126-4419-93d3-ef9b1d427cbd",
+            "asset_owner_id": "ce4696a0-1e37-407c-a4fb-45c3a69f0527",
+            "author_id": "d9d0fb8e-116f-4bf6-8131-35385af8be45",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:46:56.781Z",
+            "created_at": "2026-12-21T18:46:56.688Z",
+            "asset_name": "Acceptance 8f32e21e-dfa9-4481-b23b-358286b05d16"
+          },
+          "fileExists": false,
+          "previewExists": false
+        },
+        "account:ce4696a0-1e37-407c-a4fb-45c3a69f0527": [
+          {
+            "id": "ce4696a0-1e37-407c-a4fb-45c3a69f0527",
+            "username": "owner_f0543c34-657",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:d9d0fb8e-116f-4bf6-8131-35385af8be45": [
+          {
+            "id": "d9d0fb8e-116f-4bf6-8131-35385af8be45",
+            "username": "author_8ff7c4b7-663",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "E2E-01": {
+      "status": "PASS",
+      "durationMs": 2836,
+      "startedAt": "2026-12-21T18:46:57.992Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "content-before:180cced3-f2d4-4618-ae2d-d677d4a87c3c": {
+          "stored": {
+            "id": "180cced3-f2d4-4618-ae2d-d677d4a87c3c",
+            "name": "Acceptance 03c48adf-11a7-402b-8152-ef85038ac645",
+            "description": "",
+            "type": "2d",
+            "file_key": "assets/016730e5-4cfc-4890-9b22-381c931c00d5",
+            "file_name": "asset.png",
+            "file_size": 68,
+            "content_type": "image/png",
+            "download_count": 0,
+            "created_at": "2026-12-21T18:46:58.805Z",
+            "updated_at": "2026-12-21T18:46:58.805Z",
+            "owner_id": "b03f00a8-443d-428e-8a9f-feb68976f943",
+            "preview_key": "previews/5c26006a-bd70-407e-a577-147ffab4684b",
+            "preview_content_type": "image/png"
+          },
+          "collection": {
+            "id": "8c43d894-ebcb-4e06-b62e-ace19066234a",
+            "ownerId": "fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2",
+            "name": "Collection 1ef52da4-8539-4c09-a534-c9d474599739",
+            "description": "",
+            "createdAt": "2026-12-21T18:47:00.424Z"
+          },
+          "rejected": {
+            "id": "c48522a0-acbb-4fdd-9827-9168af8bb2fe",
+            "assetId": "180cced3-f2d4-4618-ae2d-d677d4a87c3c",
+            "assetName": "Acceptance 03c48adf-11a7-402b-8152-ef85038ac645",
+            "assetOwnerId": "b03f00a8-443d-428e-8a9f-feb68976f943",
+            "authorId": "fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:00.449Z",
+            "decidedAt": null,
+            "decidedById": null
+          },
+          "open": {
+            "id": "99784f1e-ba77-4e24-8092-06f5f6ccffc6",
+            "assetId": "180cced3-f2d4-4618-ae2d-d677d4a87c3c",
+            "assetName": "Acceptance 03c48adf-11a7-402b-8152-ef85038ac645",
+            "assetOwnerId": "b03f00a8-443d-428e-8a9f-feb68976f943",
+            "authorId": "fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:00.466Z",
+            "decidedAt": null,
+            "decidedById": null
+          }
+        },
+        "report:7aae7bea-9ba3-4342-9724-ae3186b0a4b7": [
+          {
+            "id": "7aae7bea-9ba3-4342-9724-ae3186b0a4b7",
+            "asset_id": null,
+            "asset_owner_id": "b03f00a8-443d-428e-8a9f-feb68976f943",
+            "author_id": "fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:00.173Z",
+            "created_at": "2026-12-21T18:46:59.465Z",
+            "asset_name": "Acceptance 03c48adf-11a7-402b-8152-ef85038ac645"
+          }
+        ],
+        "audit:7aae7bea-9ba3-4342-9724-ae3186b0a4b7": [
+          {
+            "id": "95391998-c854-4a19-a0a3-6eeef2bc1d8c",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "7aae7bea-9ba3-4342-9724-ae3186b0a4b7",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:00.177Z"
+          }
+        ],
+        "deleted-asset:180cced3-f2d4-4618-ae2d-d677d4a87c3c": {
+          "removed": true,
+          "keptReport": {
+            "id": "7aae7bea-9ba3-4342-9724-ae3186b0a4b7",
+            "asset_id": null,
+            "asset_owner_id": "b03f00a8-443d-428e-8a9f-feb68976f943",
+            "author_id": "fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:00.173Z",
+            "created_at": "2026-12-21T18:46:59.465Z",
+            "asset_name": "Acceptance 03c48adf-11a7-402b-8152-ef85038ac645"
+          },
+          "removedObjectKeys": [
+            "assets/016730e5-4cfc-4890-9b22-381c931c00d5",
+            "previews/5c26006a-bd70-407e-a577-147ffab4684b"
+          ]
+        },
+        "audit:180cced3-f2d4-4618-ae2d-d677d4a87c3c": [
+          {
+            "id": "99f79101-8e7e-49a2-b212-277e0efcd378",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "assetDeleted",
+            "object_type": "asset",
+            "object_id": "180cced3-f2d4-4618-ae2d-d677d4a87c3c",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:00.631Z"
+          }
+        ],
+        "account:b03f00a8-443d-428e-8a9f-feb68976f943": [
+          {
+            "id": "b03f00a8-443d-428e-8a9f-feb68976f943",
+            "username": "owner_68a91dcd-c0a",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2": [
+          {
+            "id": "fb04a6ad-6bc1-49f1-ad85-941e78f8b1f2",
+            "username": "author_c27eb6e7-13e",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "E2E-02": {
+      "status": "PASS",
+      "durationMs": 2134,
+      "startedAt": "2026-12-21T18:47:00.926Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:625fb08b-98c2-4b48-9391-106302d580c9": [
+          {
+            "id": "625fb08b-98c2-4b48-9391-106302d580c9",
+            "asset_id": "673f136a-af8e-43c8-8a30-0703bfe70361",
+            "asset_owner_id": "93e85f70-07bb-42ea-b3de-4f1c3850fd15",
+            "author_id": "054edeb4-7f81-477f-8414-a86d11f085c6",
+            "reason": "spam",
+            "status": "rejected",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:02.712Z",
+            "created_at": "2026-12-21T18:47:02.449Z",
+            "asset_name": "Acceptance ca4d8e6f-1f73-488c-aae9-dbaee67973e0"
+          }
+        ],
+        "audit:625fb08b-98c2-4b48-9391-106302d580c9": [
+          {
+            "id": "16ad2e5d-1eb7-4b3e-9f37-4a7093541bdd",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportRejected",
+            "object_type": "report",
+            "object_id": "625fb08b-98c2-4b48-9391-106302d580c9",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:02.715Z"
+          }
+        ],
+        "account:93e85f70-07bb-42ea-b3de-4f1c3850fd15": [
+          {
+            "id": "93e85f70-07bb-42ea-b3de-4f1c3850fd15",
+            "username": "owner_458008b6-8f6",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:054edeb4-7f81-477f-8414-a86d11f085c6": [
+          {
+            "id": "054edeb4-7f81-477f-8414-a86d11f085c6",
+            "username": "author_a559de75-e66",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "E2E-03": {
+      "status": "PASS",
+      "durationMs": 6329,
+      "startedAt": "2026-12-21T18:47:03.062Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "username": "owner_34dc612d-d68",
+            "email": "owner_34dc612d-d68@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:03.103Z"
+          },
+          "violations": [
+            {
+              "report_id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:05.418Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "username": "owner_34dc612d-d68",
+            "email": "owner_34dc612d-d68@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:03.103Z"
+          },
+          "violations": [
+            {
+              "report_id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:05.418Z"
+            },
+            {
+              "report_id": "4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.247Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "username": "owner_34dc612d-d68",
+            "email": "owner_34dc612d-d68@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:03.103Z"
+          },
+          "violations": [
+            {
+              "report_id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:05.418Z"
+            },
+            {
+              "report_id": "4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.247Z"
+            },
+            {
+              "report_id": "913a43c4-4fcd-4274-9ba7-38273cdae312",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.848Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "username": "owner_34dc612d-d68",
+            "email": "owner_34dc612d-d68@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:03.103Z"
+          },
+          "violations": [
+            {
+              "report_id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:05.418Z"
+            },
+            {
+              "report_id": "4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.247Z"
+            },
+            {
+              "report_id": "913a43c4-4fcd-4274-9ba7-38273cdae312",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.848Z"
+            },
+            {
+              "report_id": "c4f89c7b-5cde-4820-a0e0-4c4c94d89bff",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:07.530Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "username": "owner_34dc612d-d68",
+            "email": "owner_34dc612d-d68@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:08.165Z",
+            "createdAt": "2026-12-21T18:47:03.103Z"
+          },
+          "violations": [
+            {
+              "report_id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:05.418Z"
+            },
+            {
+              "report_id": "4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.247Z"
+            },
+            {
+              "report_id": "913a43c4-4fcd-4274-9ba7-38273cdae312",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:06.848Z"
+            },
+            {
+              "report_id": "c4f89c7b-5cde-4820-a0e0-4c4c94d89bff",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:07.530Z"
+            },
+            {
+              "report_id": "de5d44dc-5d46-4249-9131-761cfd6db51f",
+              "user_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+              "created_at": "2026-12-21T18:47:08.164Z"
+            }
+          ]
+        },
+        "content-before:3eb4b7f0-97fa-4154-b175-42d4168753cb": {
+          "stored": {
+            "id": "3eb4b7f0-97fa-4154-b175-42d4168753cb",
+            "name": "Acceptance 96da8798-fa34-4288-854b-8ea8e93e03c6",
+            "description": "",
+            "type": "2d",
+            "file_key": "assets/0c929715-e7d7-47a1-82b5-6ff3417b7179",
+            "file_name": "asset.png",
+            "file_size": 68,
+            "content_type": "image/png",
+            "download_count": 0,
+            "created_at": "2026-12-21T18:47:04.466Z",
+            "updated_at": "2026-12-21T18:47:04.466Z",
+            "owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "preview_key": "previews/142695c3-cc54-4b47-96bd-1d86a87a19b0",
+            "preview_content_type": "image/png"
+          },
+          "collection": {
+            "id": "bb6a0279-eec4-4a20-a2ef-9249a74564a6",
+            "ownerId": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "name": "Collection bcc006e2-f2c7-4c08-adc0-7cb3eae27597",
+            "description": "",
+            "createdAt": "2026-12-21T18:47:08.203Z"
+          },
+          "rejected": {
+            "id": "975be0c8-f29e-4b7f-8c83-6425e2095582",
+            "assetId": "3eb4b7f0-97fa-4154-b175-42d4168753cb",
+            "assetName": "Acceptance 96da8798-fa34-4288-854b-8ea8e93e03c6",
+            "assetOwnerId": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "authorId": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:08.216Z",
+            "decidedAt": null,
+            "decidedById": null
+          },
+          "open": {
+            "id": "d600ef0a-72ad-491f-9711-b5b9c67a88d3",
+            "assetId": "3eb4b7f0-97fa-4154-b175-42d4168753cb",
+            "assetName": "Acceptance 96da8798-fa34-4288-854b-8ea8e93e03c6",
+            "assetOwnerId": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "authorId": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:08.227Z",
+            "decidedAt": null,
+            "decidedById": null
+          }
+        },
+        "audit:c4bc2f21-c6c4-4062-81c5-64b92c8cc838": [
+          {
+            "id": "3308e535-8e13-4e86-84e4-474de88e8674",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "userDeleted",
+            "object_type": "user",
+            "object_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:08.989Z"
+          }
+        ],
+        "deleted-account": {
+          "id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+          "absent": true,
+          "loginStatus": 401
+        },
+        "report:a1a83678-5aa4-4f14-90ac-8c4fb83fc67a": [],
+        "report:da3652e8-b601-4c47-b1a9-fd7cbe212405": [
+          {
+            "id": "da3652e8-b601-4c47-b1a9-fd7cbe212405",
+            "asset_id": "015beaa6-ff02-4233-a2dd-d703dc1cd8c9",
+            "asset_owner_id": "9d266db6-8dfe-4d80-a7ae-78a2f8bf6cec",
+            "author_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:04.305Z",
+            "created_at": "2026-12-21T18:47:04.293Z",
+            "asset_name": "Acceptance 5d77a4bf-f0f3-47b0-b287-be0bc89e13c6"
+          }
+        ],
+        "report:734a4038-4ca0-462d-b858-d2d3c009a24b": [
+          {
+            "id": "734a4038-4ca0-462d-b858-d2d3c009a24b",
+            "asset_id": "015beaa6-ff02-4233-a2dd-d703dc1cd8c9",
+            "asset_owner_id": "9d266db6-8dfe-4d80-a7ae-78a2f8bf6cec",
+            "author_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "reason": "spam",
+            "status": "rejected",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:04.280Z",
+            "created_at": "2026-12-21T18:47:03.943Z",
+            "asset_name": "Acceptance 5d77a4bf-f0f3-47b0-b287-be0bc89e13c6"
+          }
+        ],
+        "report:42c701a5-3637-4c75-a09a-cda7fe7c6c28": [
+          {
+            "id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+            "asset_id": null,
+            "asset_owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "author_id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "inappropriateContent",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:05.433Z",
+            "created_at": "2026-12-21T18:47:05.113Z",
+            "asset_name": "Acceptance 96da8798-fa34-4288-854b-8ea8e93e03c6"
+          }
+        ],
+        "audit:42c701a5-3637-4c75-a09a-cda7fe7c6c28": [
+          {
+            "id": "948e9885-e871-479b-8cc2-f3bf7157f8b7",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:05.441Z"
+          }
+        ],
+        "deleted-asset:3eb4b7f0-97fa-4154-b175-42d4168753cb": {
+          "removed": true,
+          "keptReport": {
+            "id": "42c701a5-3637-4c75-a09a-cda7fe7c6c28",
+            "asset_id": null,
+            "asset_owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "author_id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "inappropriateContent",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:05.433Z",
+            "created_at": "2026-12-21T18:47:05.113Z",
+            "asset_name": "Acceptance 96da8798-fa34-4288-854b-8ea8e93e03c6"
+          },
+          "removedObjectKeys": [
+            "assets/0c929715-e7d7-47a1-82b5-6ff3417b7179",
+            "previews/142695c3-cc54-4b47-96bd-1d86a87a19b0"
+          ]
+        },
+        "report:4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6": [
+          {
+            "id": "4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6",
+            "asset_id": null,
+            "asset_owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "author_id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "copyright",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:06.251Z",
+            "created_at": "2026-12-21T18:47:05.950Z",
+            "asset_name": "Acceptance 7d578550-5d9c-4bc7-8bf4-7a9e49752c51"
+          }
+        ],
+        "audit:4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6": [
+          {
+            "id": "8371a56f-ef4e-4904-8d01-b73fd6aae65f",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "4dc617fc-d78d-44ed-a7ea-621ff4d1d4f6",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:06.252Z"
+          }
+        ],
+        "report:913a43c4-4fcd-4274-9ba7-38273cdae312": [
+          {
+            "id": "913a43c4-4fcd-4274-9ba7-38273cdae312",
+            "asset_id": null,
+            "asset_owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "author_id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:06.854Z",
+            "created_at": "2026-12-21T18:47:06.648Z",
+            "asset_name": "Acceptance 33ef415e-8db0-413b-9a11-82b94be6f378"
+          }
+        ],
+        "audit:913a43c4-4fcd-4274-9ba7-38273cdae312": [
+          {
+            "id": "2c9c5e1f-fbd2-4b69-8002-f37ee2b7737d",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "913a43c4-4fcd-4274-9ba7-38273cdae312",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:06.856Z"
+          }
+        ],
+        "report:c4f89c7b-5cde-4820-a0e0-4c4c94d89bff": [
+          {
+            "id": "c4f89c7b-5cde-4820-a0e0-4c4c94d89bff",
+            "asset_id": null,
+            "asset_owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "author_id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "brokenFile",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:07.535Z",
+            "created_at": "2026-12-21T18:47:07.257Z",
+            "asset_name": "Acceptance c416b184-64b2-4e94-9678-d9f3878d72e4"
+          }
+        ],
+        "audit:c4f89c7b-5cde-4820-a0e0-4c4c94d89bff": [
+          {
+            "id": "767d21a8-c037-403b-8c3a-cb4402e9e766",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "c4f89c7b-5cde-4820-a0e0-4c4c94d89bff",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:07.537Z"
+          }
+        ],
+        "report:de5d44dc-5d46-4249-9131-761cfd6db51f": [
+          {
+            "id": "de5d44dc-5d46-4249-9131-761cfd6db51f",
+            "asset_id": null,
+            "asset_owner_id": "c4bc2f21-c6c4-4062-81c5-64b92c8cc838",
+            "author_id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "reason": "other",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:08.169Z",
+            "created_at": "2026-12-21T18:47:07.931Z",
+            "asset_name": "Acceptance 3eb54ecb-335f-4017-8f50-bd04014a66ee"
+          }
+        ],
+        "audit:de5d44dc-5d46-4249-9131-761cfd6db51f": [
+          {
+            "id": "772ee783-9b44-4378-a93c-c5154ae53397",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "de5d44dc-5d46-4249-9131-761cfd6db51f",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:08.171Z"
+          }
+        ],
+        "account:c4bc2f21-c6c4-4062-81c5-64b92c8cc838": [],
+        "account:0ba56249-6b91-409e-9920-52a69e31923d": [
+          {
+            "id": "0ba56249-6b91-409e-9920-52a69e31923d",
+            "username": "author_436edbf9-3d2",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:9d266db6-8dfe-4d80-a7ae-78a2f8bf6cec": [
+          {
+            "id": "9d266db6-8dfe-4d80-a7ae-78a2f8bf6cec",
+            "username": "unrelated_66f127f1-c8e",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-01": {
+      "status": "PASS",
+      "durationMs": 675,
+      "startedAt": "2026-12-21T18:47:09.396Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:841157f7-f8c4-498e-956a-66d6ea8e06ab": [
+          {
+            "id": "841157f7-f8c4-498e-956a-66d6ea8e06ab",
+            "asset_id": "fa188d0c-273f-46b4-aa4f-69c4d7bc7b43",
+            "asset_owner_id": "ab76587b-620e-449a-8b8b-3d36b17d1623",
+            "author_id": "0ae233e2-6711-4c6b-8520-ceaf6f5befb0",
+            "reason": "spam",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:09.948Z",
+            "asset_name": "Acceptance 7b0677d7-3dee-4278-a921-6d4b9bfda0fa"
+          }
+        ],
+        "account:ab76587b-620e-449a-8b8b-3d36b17d1623": [
+          {
+            "id": "ab76587b-620e-449a-8b8b-3d36b17d1623",
+            "username": "owner_f6c0abe0-cb3",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:0ae233e2-6711-4c6b-8520-ceaf6f5befb0": [
+          {
+            "id": "0ae233e2-6711-4c6b-8520-ceaf6f5befb0",
+            "username": "author_93586fab-8f8",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-02": {
+      "status": "PASS",
+      "durationMs": 635,
+      "startedAt": "2026-12-21T18:47:10.072Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:5f8f32ee-5758-49f1-b446-828c17ee44f2": [
+          {
+            "id": "5f8f32ee-5758-49f1-b446-828c17ee44f2",
+            "asset_id": "be17eb58-0758-41eb-8260-6cf3c7dbb1e5",
+            "asset_owner_id": "de2e63d8-85ad-4198-a762-933ab72988d2",
+            "author_id": "7989ed26-e49a-4dde-94f8-09298a3a927a",
+            "reason": "inappropriateContent",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:10.549Z",
+            "asset_name": "Acceptance 5d0b45cd-eea2-4f83-8e3c-8c06893e2022"
+          }
+        ],
+        "report:5850da97-b34c-4595-9135-4fa430623fc5": [
+          {
+            "id": "5850da97-b34c-4595-9135-4fa430623fc5",
+            "asset_id": "0b30a349-a014-4825-af28-24c6affdba72",
+            "asset_owner_id": "de2e63d8-85ad-4198-a762-933ab72988d2",
+            "author_id": "7989ed26-e49a-4dde-94f8-09298a3a927a",
+            "reason": "copyright",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:10.582Z",
+            "asset_name": "Acceptance 1d198c18-10a8-414d-93f5-0e31f639843c"
+          }
+        ],
+        "report:0ff4dce2-5cb8-4362-a22f-f1e8120e221c": [
+          {
+            "id": "0ff4dce2-5cb8-4362-a22f-f1e8120e221c",
+            "asset_id": "9d179bc9-40d2-47f6-8371-0619dd7ac334",
+            "asset_owner_id": "de2e63d8-85ad-4198-a762-933ab72988d2",
+            "author_id": "7989ed26-e49a-4dde-94f8-09298a3a927a",
+            "reason": "spam",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:10.608Z",
+            "asset_name": "Acceptance f8b60a25-90e6-4f87-8aeb-38cf987f72dc"
+          }
+        ],
+        "report:bf608510-7e20-4dcc-9c82-1986b80eb9aa": [
+          {
+            "id": "bf608510-7e20-4dcc-9c82-1986b80eb9aa",
+            "asset_id": "39c108ed-746a-495a-b3f7-13e6051452cf",
+            "asset_owner_id": "de2e63d8-85ad-4198-a762-933ab72988d2",
+            "author_id": "7989ed26-e49a-4dde-94f8-09298a3a927a",
+            "reason": "brokenFile",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:10.638Z",
+            "asset_name": "Acceptance 71cef1f5-626b-4cd6-b2f3-0101f3ed7dc3"
+          }
+        ],
+        "report:a5161dc7-d56d-4f52-9ae1-c51e9fbe03d3": [
+          {
+            "id": "a5161dc7-d56d-4f52-9ae1-c51e9fbe03d3",
+            "asset_id": "1373b1e3-9913-42a4-b876-9e0db3a40ad4",
+            "asset_owner_id": "de2e63d8-85ad-4198-a762-933ab72988d2",
+            "author_id": "7989ed26-e49a-4dde-94f8-09298a3a927a",
+            "reason": "other",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:10.663Z",
+            "asset_name": "Acceptance 55665c06-4b81-443e-a932-399f7f377f51"
+          }
+        ],
+        "account:de2e63d8-85ad-4198-a762-933ab72988d2": [
+          {
+            "id": "de2e63d8-85ad-4198-a762-933ab72988d2",
+            "username": "owner_75dc4253-3c7",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:7989ed26-e49a-4dde-94f8-09298a3a927a": [
+          {
+            "id": "7989ed26-e49a-4dde-94f8-09298a3a927a",
+            "username": "author_e70b06ff-ea3",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-03": {
+      "status": "PASS",
+      "durationMs": 597,
+      "startedAt": "2026-12-21T18:47:10.709Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:95a36bfd-dd5a-4fe0-b6ca-c2b069e4299c": [
+          {
+            "id": "95a36bfd-dd5a-4fe0-b6ca-c2b069e4299c",
+            "asset_id": "3108636a-8ead-4f26-b438-126747928cfd",
+            "asset_owner_id": "52a3b109-a042-4231-b1bf-73525d5f8b76",
+            "author_id": "3b4bf356-dc7c-4a17-a43a-5106102b73df",
+            "reason": "spam",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:11.231Z",
+            "asset_name": "Acceptance 1264e5fe-650c-4376-a4ab-68bb31292780"
+          }
+        ],
+        "account:52a3b109-a042-4231-b1bf-73525d5f8b76": [
+          {
+            "id": "52a3b109-a042-4231-b1bf-73525d5f8b76",
+            "username": "owner_59a13f96-873",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:3b4bf356-dc7c-4a17-a43a-5106102b73df": [
+          {
+            "id": "3b4bf356-dc7c-4a17-a43a-5106102b73df",
+            "username": "author_9e5679fa-e16",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-04": {
+      "status": "PASS",
+      "durationMs": 598,
+      "startedAt": "2026-12-21T18:47:11.307Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:ada0e1a8-5fe3-4d2e-90c9-f797ef2e1476": [
+          {
+            "id": "ada0e1a8-5fe3-4d2e-90c9-f797ef2e1476",
+            "username": "owner_a791ca4d-3bd",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:a06a3356-6c0e-467f-b31b-296244453ccd": [
+          {
+            "id": "a06a3356-6c0e-467f-b31b-296244453ccd",
+            "username": "author_543748dc-dd9",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-05": {
+      "status": "PASS",
+      "durationMs": 887,
+      "startedAt": "2026-12-21T18:47:11.907Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:4bf6bd3f-d639-43fc-bbea-883e6c07fd53": [
+          {
+            "id": "4bf6bd3f-d639-43fc-bbea-883e6c07fd53",
+            "username": "owner_19103433-c34",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:9242f989-0694-45aa-88e0-640f6472afe3": [
+          {
+            "id": "9242f989-0694-45aa-88e0-640f6472afe3",
+            "username": "author_10bbb2f6-2c5",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-06": {
+      "status": "PASS",
+      "durationMs": 910,
+      "startedAt": "2026-12-21T18:47:12.795Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:a4022c75-b220-4c63-80e5-013ba849d4d6": [
+          {
+            "id": "a4022c75-b220-4c63-80e5-013ba849d4d6",
+            "username": "owner_5349ae80-a72",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:9159625f-d1a4-4281-82e9-791939ad9fbb": [
+          {
+            "id": "9159625f-d1a4-4281-82e9-791939ad9fbb",
+            "username": "author_e1b4c27f-81e",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-07": {
+      "status": "PASS",
+      "durationMs": 449,
+      "startedAt": "2026-12-21T18:47:13.706Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:f5201eb3-d362-4e35-83f0-55de2c34f117": [
+          {
+            "id": "f5201eb3-d362-4e35-83f0-55de2c34f117",
+            "username": "owner_a93e8ad5-183",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:81cee327-29e2-458e-a3ab-fbacebfe3958": [
+          {
+            "id": "81cee327-29e2-458e-a3ab-fbacebfe3958",
+            "username": "author_91035767-cfc",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-08": {
+      "status": "PASS",
+      "durationMs": 486,
+      "startedAt": "2026-12-21T18:47:14.157Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:67a9aabb-79f4-4881-a46d-3aa052532b54": [
+          {
+            "id": "67a9aabb-79f4-4881-a46d-3aa052532b54",
+            "username": "owner_5e0c379e-fb8",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:76c833e2-9f90-46bf-bdc9-19cd2d3e5de1": [
+          {
+            "id": "76c833e2-9f90-46bf-bdc9-19cd2d3e5de1",
+            "username": "author_f5411fdc-cac",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US5-09": {
+      "status": "PASS",
+      "durationMs": 629,
+      "startedAt": "2026-12-21T18:47:14.644Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:6f12869e-1762-4c4c-a94a-ef3319345383": [
+          {
+            "id": "6f12869e-1762-4c4c-a94a-ef3319345383",
+            "username": "owner_7593c01a-666",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:41450d72-5edd-415b-8b66-7ca971886415": [
+          {
+            "id": "41450d72-5edd-415b-8b66-7ca971886415",
+            "username": "author_e607d360-d82",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-01": {
+      "status": "PASS",
+      "durationMs": 532,
+      "startedAt": "2026-12-21T18:47:15.277Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:cc5d7d51-d65f-40a0-af03-7ba98e2ef22d": [
+          {
+            "id": "cc5d7d51-d65f-40a0-af03-7ba98e2ef22d",
+            "username": "owner_6d77034a-56d",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:bce06602-9950-4f75-9914-52f018a45f8e": [
+          {
+            "id": "bce06602-9950-4f75-9914-52f018a45f8e",
+            "username": "author_da1fd84c-c6d",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-02": {
+      "status": "PASS",
+      "durationMs": 510,
+      "startedAt": "2026-12-21T18:47:15.811Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:52b90715-525b-4137-a166-e46a039bcbb2": [
+          {
+            "id": "52b90715-525b-4137-a166-e46a039bcbb2",
+            "username": "owner_5f12ad06-89f",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:c65d6a69-64c9-488c-83d5-af238532de0c": [
+          {
+            "id": "c65d6a69-64c9-488c-83d5-af238532de0c",
+            "username": "author_b2d34d3a-452",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-03": {
+      "status": "PASS",
+      "durationMs": 631,
+      "startedAt": "2026-12-21T18:47:16.323Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:5436dba2-ae33-46f0-b24f-6dcfb7bc57ba": [
+          {
+            "id": "5436dba2-ae33-46f0-b24f-6dcfb7bc57ba",
+            "asset_id": "0ac65b29-5c62-4546-a53a-eb249556f6d7",
+            "asset_owner_id": "14312682-b3be-4e44-86e8-88ab0f8b835a",
+            "author_id": "0003a082-3a5d-4788-856a-c0529e1a8894",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:16.887Z",
+            "created_at": "2026-12-21T18:47:16.500Z",
+            "asset_name": "Acceptance 71b2196f-eb12-4516-9379-3c297efd8df9"
+          }
+        ],
+        "account:14312682-b3be-4e44-86e8-88ab0f8b835a": [
+          {
+            "id": "14312682-b3be-4e44-86e8-88ab0f8b835a",
+            "username": "owner_ae783a1d-be6",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:0003a082-3a5d-4788-856a-c0529e1a8894": [
+          {
+            "id": "0003a082-3a5d-4788-856a-c0529e1a8894",
+            "username": "author_c1791ec0-36b",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-04": {
+      "status": "PASS",
+      "durationMs": 647,
+      "startedAt": "2026-12-21T18:47:16.955Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:86a36463-6e18-4d1e-bf4e-91567a302c4e": [
+          {
+            "id": "86a36463-6e18-4d1e-bf4e-91567a302c4e",
+            "asset_id": "692a33fb-1972-447e-bbb3-8922dfde7ad6",
+            "asset_owner_id": "4501345c-2ff3-4d16-9e1f-9b7414e85f05",
+            "author_id": "68dc8165-ec0b-45d5-827a-9bf044d5a863",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:17.536Z",
+            "created_at": "2026-12-21T18:47:17.139Z",
+            "asset_name": "Acceptance 09e2e458-2d0e-4b9d-bd8f-f675d3de19af"
+          }
+        ],
+        "account:4501345c-2ff3-4d16-9e1f-9b7414e85f05": [
+          {
+            "id": "4501345c-2ff3-4d16-9e1f-9b7414e85f05",
+            "username": "owner_4d43e0dd-e87",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:68dc8165-ec0b-45d5-827a-9bf044d5a863": [
+          {
+            "id": "68dc8165-ec0b-45d5-827a-9bf044d5a863",
+            "username": "author_4818ff7a-3eb",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-05": {
+      "status": "PASS",
+      "durationMs": 666,
+      "startedAt": "2026-12-21T18:47:17.604Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "audit:b3c42766-7696-4ee7-ab91-2b998faa0a5e": [
+          {
+            "id": "137f7332-dd47-413e-a34f-3094d7e8a41d",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "b3c42766-7696-4ee7-ab91-2b998faa0a5e",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:18.189Z"
+          }
+        ],
+        "account:ec1ea86d-0584-4b73-b5aa-ee1078013f21": [
+          {
+            "id": "ec1ea86d-0584-4b73-b5aa-ee1078013f21",
+            "username": "owner_143e9140-8ba",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:c311c387-7ed2-4dc3-9edd-713ab23ccd55": [
+          {
+            "id": "c311c387-7ed2-4dc3-9edd-713ab23ccd55",
+            "username": "author_b74ea873-a19",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-06": {
+      "status": "PASS",
+      "durationMs": 715,
+      "startedAt": "2026-12-21T18:47:18.272Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:1f189e9f-c694-46fe-b758-0edf843f25ca": [
+          {
+            "id": "1f189e9f-c694-46fe-b758-0edf843f25ca",
+            "username": "owner_d0993dc2-d71",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:1ed7e2f2-1b3e-42ba-9444-9607aeda7d53": [
+          {
+            "id": "1ed7e2f2-1b3e-42ba-9444-9607aeda7d53",
+            "username": "author_5a0365a8-f51",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-07": {
+      "status": "PASS",
+      "durationMs": 917,
+      "startedAt": "2026-12-21T18:47:18.988Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:074c1428-d465-4364-b3aa-f1a7505461b6": [
+          {
+            "id": "074c1428-d465-4364-b3aa-f1a7505461b6",
+            "username": "owner_0028063e-cd8",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:5b430cf2-890e-45bb-92a3-1b06affa4478": [
+          {
+            "id": "5b430cf2-890e-45bb-92a3-1b06affa4478",
+            "username": "author_fc7c7636-013",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-08": {
+      "status": "PASS",
+      "durationMs": 846,
+      "startedAt": "2026-12-21T18:47:19.907Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+            "username": "owner_f97070b8-ab5",
+            "email": "owner_f97070b8-ab5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:19.953Z"
+          },
+          "violations": [
+            {
+              "report_id": "592b2c04-060f-4e6d-b91a-48d5fb2c80ee",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.158Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+            "username": "owner_f97070b8-ab5",
+            "email": "owner_f97070b8-ab5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:19.953Z"
+          },
+          "violations": [
+            {
+              "report_id": "592b2c04-060f-4e6d-b91a-48d5fb2c80ee",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.158Z"
+            },
+            {
+              "report_id": "df63bce8-1095-4777-8748-12bba33d35f4",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.210Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+            "username": "owner_f97070b8-ab5",
+            "email": "owner_f97070b8-ab5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:19.953Z"
+          },
+          "violations": [
+            {
+              "report_id": "592b2c04-060f-4e6d-b91a-48d5fb2c80ee",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.158Z"
+            },
+            {
+              "report_id": "df63bce8-1095-4777-8748-12bba33d35f4",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.210Z"
+            },
+            {
+              "report_id": "e7b7910c-d5a9-4b53-a59d-a476da8200ba",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.257Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+            "username": "owner_f97070b8-ab5",
+            "email": "owner_f97070b8-ab5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:19.953Z"
+          },
+          "violations": [
+            {
+              "report_id": "592b2c04-060f-4e6d-b91a-48d5fb2c80ee",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.158Z"
+            },
+            {
+              "report_id": "df63bce8-1095-4777-8748-12bba33d35f4",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.210Z"
+            },
+            {
+              "report_id": "e7b7910c-d5a9-4b53-a59d-a476da8200ba",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.257Z"
+            },
+            {
+              "report_id": "ae72a424-6080-42a4-b5d2-a7dc03479133",
+              "user_id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+              "created_at": "2026-12-21T18:47:20.297Z"
+            }
+          ]
+        },
+        "account:e44ea8e8-2960-4eb5-8fac-2f3788d42caa": [
+          {
+            "id": "e44ea8e8-2960-4eb5-8fac-2f3788d42caa",
+            "username": "owner_f97070b8-ab5",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:20.683Z"
+          }
+        ],
+        "account:1fcd8755-2f35-42eb-8819-59f033d08383": [
+          {
+            "id": "1fcd8755-2f35-42eb-8819-59f033d08383",
+            "username": "author_bf5594f1-488",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-09": {
+      "status": "PASS",
+      "durationMs": 283,
+      "startedAt": "2026-12-21T18:47:20.754Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:225302b1-6c8b-4cc3-8773-35760554b0a8": [
+          {
+            "id": "225302b1-6c8b-4cc3-8773-35760554b0a8",
+            "asset_id": "767dccf8-16fd-4bef-8d7f-3d89617c445e",
+            "asset_owner_id": "1b1dc4da-44c7-44ab-a5a1-395abe499b52",
+            "author_id": "be89a72c-7c63-4277-b738-6563fb8ebb51",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:20.983Z",
+            "created_at": "2026-12-21T18:47:20.933Z",
+            "asset_name": "Acceptance b6d0fdc1-2c90-45d9-b2bf-b69822cc661d"
+          }
+        ],
+        "audit:225302b1-6c8b-4cc3-8773-35760554b0a8": [
+          {
+            "id": "2c172147-8d33-45b8-a6a3-b2a75a31ae66",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "225302b1-6c8b-4cc3-8773-35760554b0a8",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:20.984Z"
+          }
+        ],
+        "account:1b1dc4da-44c7-44ab-a5a1-395abe499b52": [
+          {
+            "id": "1b1dc4da-44c7-44ab-a5a1-395abe499b52",
+            "username": "owner_4d5843d3-be2",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:be89a72c-7c63-4277-b738-6563fb8ebb51": [
+          {
+            "id": "be89a72c-7c63-4277-b738-6563fb8ebb51",
+            "username": "author_17ba84cc-758",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-10": {
+      "status": "PASS",
+      "durationMs": 445,
+      "startedAt": "2026-12-21T18:47:21.038Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:d5e6f97f-8629-492f-8188-0b3a9de51efe": [
+          {
+            "id": "d5e6f97f-8629-492f-8188-0b3a9de51efe",
+            "asset_id": "88c95f75-257a-4fe0-871d-dc734ab1a9ba",
+            "asset_owner_id": "442f145d-f008-4c19-aac8-1852a16be803",
+            "author_id": "d8a3e9b6-23dd-4d00-ab09-357c4d6fabff",
+            "reason": "spam",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:21.208Z",
+            "asset_name": "Acceptance 2a662693-cad3-489e-91cd-8e0042db6e36"
+          }
+        ],
+        "account:442f145d-f008-4c19-aac8-1852a16be803": [
+          {
+            "id": "442f145d-f008-4c19-aac8-1852a16be803",
+            "username": "owner_9c1a7910-f04",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:d8a3e9b6-23dd-4d00-ab09-357c4d6fabff": [
+          {
+            "id": "d8a3e9b6-23dd-4d00-ab09-357c4d6fabff",
+            "username": "author_ad9525a1-26d",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-11": {
+      "status": "PASS",
+      "durationMs": 818,
+      "startedAt": "2026-12-21T18:47:21.485Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "audit:fc27fc82-d76c-464d-b21e-02287388ebf1": [
+          {
+            "id": "45fa912c-fb9c-4f5a-9342-69081355243b",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "assetDeleted",
+            "object_type": "asset",
+            "object_id": "fc27fc82-d76c-464d-b21e-02287388ebf1",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:22.212Z"
+          }
+        ],
+        "report:82b15086-4ba0-4d8f-9ce2-dffb0641524e": [
+          {
+            "id": "82b15086-4ba0-4d8f-9ce2-dffb0641524e",
+            "asset_id": null,
+            "asset_owner_id": "3d9022b1-3aac-4946-b459-79963af90742",
+            "author_id": "1f30b574-4d7c-4af4-8945-510ada2de08f",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:22.053Z",
+            "created_at": "2026-12-21T18:47:21.653Z",
+            "asset_name": "Acceptance 92582636-a2c2-48d6-8b5b-d0084b106754"
+          }
+        ],
+        "account:3d9022b1-3aac-4946-b459-79963af90742": [
+          {
+            "id": "3d9022b1-3aac-4946-b459-79963af90742",
+            "username": "owner_48816b94-7a3",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:1f30b574-4d7c-4af4-8945-510ada2de08f": [
+          {
+            "id": "1f30b574-4d7c-4af4-8945-510ada2de08f",
+            "username": "author_3805bb31-08e",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-12": {
+      "status": "PASS",
+      "durationMs": 649,
+      "startedAt": "2026-12-21T18:47:22.304Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "content-before:9a571d66-4612-47b3-a133-93097c723d37": {
+          "stored": {
+            "id": "9a571d66-4612-47b3-a133-93097c723d37",
+            "name": "Acceptance cae3669a-2326-432f-a082-d3d237ac5e0d",
+            "description": "",
+            "type": "2d",
+            "file_key": "assets/fd7edc87-0170-4bfc-8985-4b34bd84c1d1",
+            "file_name": "asset.png",
+            "file_size": 68,
+            "content_type": "image/png",
+            "download_count": 0,
+            "created_at": "2026-12-21T18:47:22.428Z",
+            "updated_at": "2026-12-21T18:47:22.428Z",
+            "owner_id": "938ca6b7-68d8-4aff-a0cd-e6edafe66587",
+            "preview_key": "previews/5bc0ded3-9a08-4de6-b98c-f6da1cb76883",
+            "preview_content_type": "image/png"
+          },
+          "collection": {
+            "id": "7aaa9f70-7261-4d9a-a482-d10139578ae8",
+            "ownerId": "27a147c4-59d6-4e1a-a90f-f9aa736ec5c2",
+            "name": "Collection 2ed3ee87-0483-45f6-8f56-e5905fa33128",
+            "description": "",
+            "createdAt": "2026-12-21T18:47:22.537Z"
+          },
+          "rejected": {
+            "id": "4fcaf6e5-d9fc-4097-98da-bf9101366aa0",
+            "assetId": "9a571d66-4612-47b3-a133-93097c723d37",
+            "assetName": "Acceptance cae3669a-2326-432f-a082-d3d237ac5e0d",
+            "assetOwnerId": "938ca6b7-68d8-4aff-a0cd-e6edafe66587",
+            "authorId": "27a147c4-59d6-4e1a-a90f-f9aa736ec5c2",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:22.550Z",
+            "decidedAt": null,
+            "decidedById": null
+          },
+          "open": {
+            "id": "8920e374-67c3-4f96-bde9-27ceb8df8374",
+            "assetId": "9a571d66-4612-47b3-a133-93097c723d37",
+            "assetName": "Acceptance cae3669a-2326-432f-a082-d3d237ac5e0d",
+            "assetOwnerId": "938ca6b7-68d8-4aff-a0cd-e6edafe66587",
+            "authorId": "27a147c4-59d6-4e1a-a90f-f9aa736ec5c2",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:22.560Z",
+            "decidedAt": null,
+            "decidedById": null
+          }
+        },
+        "report:efced232-e990-4193-9588-2a16138fe655": [
+          {
+            "id": "efced232-e990-4193-9588-2a16138fe655",
+            "asset_id": null,
+            "asset_owner_id": "938ca6b7-68d8-4aff-a0cd-e6edafe66587",
+            "author_id": "27a147c4-59d6-4e1a-a90f-f9aa736ec5c2",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:22.524Z",
+            "created_at": "2026-12-21T18:47:22.476Z",
+            "asset_name": "Acceptance cae3669a-2326-432f-a082-d3d237ac5e0d"
+          }
+        ],
+        "audit:efced232-e990-4193-9588-2a16138fe655": [
+          {
+            "id": "2e1148be-c14d-42be-bb28-e1f7daed6267",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "efced232-e990-4193-9588-2a16138fe655",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:22.525Z"
+          }
+        ],
+        "deleted-asset:9a571d66-4612-47b3-a133-93097c723d37": {
+          "removed": true,
+          "keptReport": {
+            "id": "efced232-e990-4193-9588-2a16138fe655",
+            "asset_id": null,
+            "asset_owner_id": "938ca6b7-68d8-4aff-a0cd-e6edafe66587",
+            "author_id": "27a147c4-59d6-4e1a-a90f-f9aa736ec5c2",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:22.524Z",
+            "created_at": "2026-12-21T18:47:22.476Z",
+            "asset_name": "Acceptance cae3669a-2326-432f-a082-d3d237ac5e0d"
+          },
+          "removedObjectKeys": [
+            "assets/fd7edc87-0170-4bfc-8985-4b34bd84c1d1",
+            "previews/5bc0ded3-9a08-4de6-b98c-f6da1cb76883"
+          ]
+        },
+        "account:938ca6b7-68d8-4aff-a0cd-e6edafe66587": [
+          {
+            "id": "938ca6b7-68d8-4aff-a0cd-e6edafe66587",
+            "username": "owner_a0ac3593-5d1",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:27a147c4-59d6-4e1a-a90f-f9aa736ec5c2": [
+          {
+            "id": "27a147c4-59d6-4e1a-a90f-f9aa736ec5c2",
+            "username": "author_868c569f-f60",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US6-13": {
+      "status": "PASS",
+      "durationMs": 880,
+      "startedAt": "2026-12-21T18:47:22.954Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:034936b1-e97a-4195-a6f4-0fa26d4e7b81": [
+          {
+            "id": "034936b1-e97a-4195-a6f4-0fa26d4e7b81",
+            "username": "owner_ca45db49-1ee",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ],
+        "account:fef24fb7-0206-4ff5-b257-206b3338ff51": [
+          {
+            "id": "fef24fb7-0206-4ff5-b257-206b3338ff51",
+            "username": "author_f49d419f-d71",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-01": {
+      "status": "PASS",
+      "durationMs": 547,
+      "startedAt": "2026-12-21T18:47:23.839Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:4c9f17d2-6d24-4d67-b5e0-af90f683d7cb": [
+          {
+            "id": "4c9f17d2-6d24-4d67-b5e0-af90f683d7cb",
+            "asset_id": "e9b9e267-cc43-4951-acaf-df2598e884fa",
+            "asset_owner_id": "9efd1540-addb-4756-bbcd-93d8f04abf43",
+            "author_id": "3eeed0f4-b7eb-45c7-95cb-670dd5daa9ad",
+            "reason": "spam",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:24.021Z",
+            "asset_name": "Acceptance 19846d8c-a337-4d74-b93b-61ef9c12158b"
+          }
+        ],
+        "account:9efd1540-addb-4756-bbcd-93d8f04abf43": [
+          {
+            "id": "9efd1540-addb-4756-bbcd-93d8f04abf43",
+            "username": "owner_b7f7d759-dca",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:3eeed0f4-b7eb-45c7-95cb-670dd5daa9ad": [
+          {
+            "id": "3eeed0f4-b7eb-45c7-95cb-670dd5daa9ad",
+            "username": "author_490a7cd3-4d6",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-02": {
+      "status": "PASS",
+      "durationMs": 639,
+      "startedAt": "2026-12-21T18:47:24.387Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:0ccaa815-6d94-4ff4-96e8-6393828fd4e5": [
+          {
+            "id": "0ccaa815-6d94-4ff4-96e8-6393828fd4e5",
+            "asset_id": "f19aea73-3ccb-4a3f-bf8b-98ddf1fe0231",
+            "asset_owner_id": "b5e8e144-58f4-43d7-b9db-682cb2ac9cbc",
+            "author_id": "e2273635-f6ea-464d-96a3-bbf8950f9cf3",
+            "reason": "spam",
+            "status": "rejected",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:24.944Z",
+            "created_at": "2026-12-21T18:47:24.554Z",
+            "asset_name": "Acceptance db972621-11f9-405f-9a3a-963a8092b6c0"
+          }
+        ],
+        "account:b5e8e144-58f4-43d7-b9db-682cb2ac9cbc": [
+          {
+            "id": "b5e8e144-58f4-43d7-b9db-682cb2ac9cbc",
+            "username": "owner_9846356d-4f4",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:e2273635-f6ea-464d-96a3-bbf8950f9cf3": [
+          {
+            "id": "e2273635-f6ea-464d-96a3-bbf8950f9cf3",
+            "username": "author_ff2a1591-aef",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-03": {
+      "status": "PASS",
+      "durationMs": 647,
+      "startedAt": "2026-12-21T18:47:25.027Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:b754d81f-ea7e-4bd5-a8fd-4ddc866969b5": [
+          {
+            "id": "b754d81f-ea7e-4bd5-a8fd-4ddc866969b5",
+            "asset_id": "53095174-d73f-4386-bf42-e4d2459da6a3",
+            "asset_owner_id": "51c4b8ea-8a58-4669-bd8a-f3a33c51eaca",
+            "author_id": "e6ea2b98-a50c-4830-8033-eba3855cd493",
+            "reason": "spam",
+            "status": "rejected",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:25.594Z",
+            "created_at": "2026-12-21T18:47:25.203Z",
+            "asset_name": "Acceptance 96bf4550-311f-4011-b164-96f5b995f419"
+          }
+        ],
+        "account:51c4b8ea-8a58-4669-bd8a-f3a33c51eaca": [
+          {
+            "id": "51c4b8ea-8a58-4669-bd8a-f3a33c51eaca",
+            "username": "owner_9b15799a-f68",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:e6ea2b98-a50c-4830-8033-eba3855cd493": [
+          {
+            "id": "e6ea2b98-a50c-4830-8033-eba3855cd493",
+            "username": "author_bc3b684b-97e",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-04": {
+      "status": "PASS",
+      "durationMs": 649,
+      "startedAt": "2026-12-21T18:47:25.675Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "audit:33bcf2f1-7065-40c2-91a4-548e3e3a37c7": [
+          {
+            "id": "0287f820-cb94-4fc3-bfcf-693ced9112ed",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportRejected",
+            "object_type": "report",
+            "object_id": "33bcf2f1-7065-40c2-91a4-548e3e3a37c7",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:26.231Z"
+          }
+        ],
+        "account:d6946307-5f88-4b51-b1b1-d2ef162480c3": [
+          {
+            "id": "d6946307-5f88-4b51-b1b1-d2ef162480c3",
+            "username": "owner_d6ef49b2-ec5",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:cb3c3056-6cf0-492b-b7d2-d99ce70a73ca": [
+          {
+            "id": "cb3c3056-6cf0-492b-b7d2-d99ce70a73ca",
+            "username": "author_0feeeeae-ef5",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-05": {
+      "status": "PASS",
+      "durationMs": 698,
+      "startedAt": "2026-12-21T18:47:26.326Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:2c008d4a-98c1-4d87-a1db-642485e9780c": [
+          {
+            "id": "2c008d4a-98c1-4d87-a1db-642485e9780c",
+            "username": "owner_94fdb786-413",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:943dd66c-d7e4-46ce-a3bd-e080728fb6b4": [
+          {
+            "id": "943dd66c-d7e4-46ce-a3bd-e080728fb6b4",
+            "username": "author_c31c779e-b83",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-06": {
+      "status": "PASS",
+      "durationMs": 880,
+      "startedAt": "2026-12-21T18:47:27.024Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:0ab110ff-d288-4621-8ddf-199d139d0a8c": [
+          {
+            "id": "0ab110ff-d288-4621-8ddf-199d139d0a8c",
+            "username": "owner_a8624661-a0d",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:180e9071-42c6-45b6-9618-df80aa4aaa89": [
+          {
+            "id": "180e9071-42c6-45b6-9618-df80aa4aaa89",
+            "username": "author_6a080c0c-858",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-07": {
+      "status": "PASS",
+      "durationMs": 635,
+      "startedAt": "2026-12-21T18:47:27.906Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:d827bdb4-1ac3-4c09-be3c-8e16ec407c64": [
+          {
+            "id": "d827bdb4-1ac3-4c09-be3c-8e16ec407c64",
+            "username": "owner_1276c1a8-cf5",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:2ede1123-7af2-4ad8-b682-f4b52d82a77e": [
+          {
+            "id": "2ede1123-7af2-4ad8-b682-f4b52d82a77e",
+            "username": "author_3c529e7b-d33",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-08": {
+      "status": "PASS",
+      "durationMs": 649,
+      "startedAt": "2026-12-21T18:47:28.542Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "account:08c95383-4d00-43e0-94e2-79f99f147669": [
+          {
+            "id": "08c95383-4d00-43e0-94e2-79f99f147669",
+            "username": "owner_efb9125a-0d5",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:998bbfef-2065-4a2e-867d-75e99d84fefc": [
+          {
+            "id": "998bbfef-2065-4a2e-867d-75e99d84fefc",
+            "username": "author_9bc38fb8-0d4",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-09": {
+      "status": "PASS",
+      "durationMs": 544,
+      "startedAt": "2026-12-21T18:47:29.192Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:98ad6adf-e38f-42ec-badc-a2dc25540149": [
+          {
+            "id": "98ad6adf-e38f-42ec-badc-a2dc25540149",
+            "asset_id": "a2170dce-1a73-47ee-99a8-d5c39c50c09d",
+            "asset_owner_id": "76810fe7-bdae-4210-bb93-f9ab0095ad99",
+            "author_id": "7ff5acbd-95fd-4b93-a25f-a4b196df21ae",
+            "reason": "spam",
+            "status": "rejected",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:29.428Z",
+            "created_at": "2026-12-21T18:47:29.383Z",
+            "asset_name": "Acceptance 7c520434-7bde-4573-8966-ff25cda1b457"
+          }
+        ],
+        "account:76810fe7-bdae-4210-bb93-f9ab0095ad99": [
+          {
+            "id": "76810fe7-bdae-4210-bb93-f9ab0095ad99",
+            "username": "owner_1f488d35-cd9",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:7ff5acbd-95fd-4b93-a25f-a4b196df21ae": [
+          {
+            "id": "7ff5acbd-95fd-4b93-a25f-a4b196df21ae",
+            "username": "author_816d413a-e59",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US7-10": {
+      "status": "PASS",
+      "durationMs": 462,
+      "startedAt": "2026-12-21T18:47:29.737Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "report:7daf5b1e-a16f-4552-9e89-82fe38093f6d": [
+          {
+            "id": "7daf5b1e-a16f-4552-9e89-82fe38093f6d",
+            "asset_id": "b03ec492-95fa-4485-9367-d34178e7377d",
+            "asset_owner_id": "34b7340e-529a-473d-8b9b-8bd307a5911b",
+            "author_id": "c0adc987-dc04-45ee-a9f6-0f6e597c0158",
+            "reason": "spam",
+            "status": "open",
+            "decided_by": null,
+            "decided_at": null,
+            "created_at": "2026-12-21T18:47:29.919Z",
+            "asset_name": "Acceptance bd718cec-7121-4e15-b63d-8e1464c3bc4a"
+          }
+        ],
+        "account:34b7340e-529a-473d-8b9b-8bd307a5911b": [
+          {
+            "id": "34b7340e-529a-473d-8b9b-8bd307a5911b",
+            "username": "owner_bcd43c6f-d14",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:c0adc987-dc04-45ee-a9f6-0f6e597c0158": [
+          {
+            "id": "c0adc987-dc04-45ee-a9f6-0f6e597c0158",
+            "username": "author_beac4768-6bf",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-01": {
+      "status": "PASS",
+      "durationMs": 382,
+      "startedAt": "2026-12-21T18:47:30.205Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "92a2c382-062b-475c-a24d-665eff999e04",
+            "username": "owner_c5ade84e-b3c",
+            "email": "owner_c5ade84e-b3c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.242Z"
+          },
+          "violations": [
+            {
+              "report_id": "3cacc1a8-eec1-4e51-a3fb-31c55d834ce6",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.435Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "92a2c382-062b-475c-a24d-665eff999e04",
+            "username": "owner_c5ade84e-b3c",
+            "email": "owner_c5ade84e-b3c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.242Z"
+          },
+          "violations": [
+            {
+              "report_id": "3cacc1a8-eec1-4e51-a3fb-31c55d834ce6",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.435Z"
+            },
+            {
+              "report_id": "d17131b4-b033-4c41-ad47-53a4882ced10",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.481Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "92a2c382-062b-475c-a24d-665eff999e04",
+            "username": "owner_c5ade84e-b3c",
+            "email": "owner_c5ade84e-b3c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.242Z"
+          },
+          "violations": [
+            {
+              "report_id": "3cacc1a8-eec1-4e51-a3fb-31c55d834ce6",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.435Z"
+            },
+            {
+              "report_id": "d17131b4-b033-4c41-ad47-53a4882ced10",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.481Z"
+            },
+            {
+              "report_id": "882e04b2-9630-4f99-af50-729a216988d7",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.519Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "92a2c382-062b-475c-a24d-665eff999e04",
+            "username": "owner_c5ade84e-b3c",
+            "email": "owner_c5ade84e-b3c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.242Z"
+          },
+          "violations": [
+            {
+              "report_id": "3cacc1a8-eec1-4e51-a3fb-31c55d834ce6",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.435Z"
+            },
+            {
+              "report_id": "d17131b4-b033-4c41-ad47-53a4882ced10",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.481Z"
+            },
+            {
+              "report_id": "882e04b2-9630-4f99-af50-729a216988d7",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.519Z"
+            },
+            {
+              "report_id": "7cfcad84-42c8-447d-a120-d8c49402582c",
+              "user_id": "92a2c382-062b-475c-a24d-665eff999e04",
+              "created_at": "2026-12-21T18:47:30.555Z"
+            }
+          ]
+        },
+        "account:92a2c382-062b-475c-a24d-665eff999e04": [
+          {
+            "id": "92a2c382-062b-475c-a24d-665eff999e04",
+            "username": "owner_c5ade84e-b3c",
+            "status": "ACTIVE",
+            "confirmed_violations": 4,
+            "suspended_at": null
+          }
+        ],
+        "account:602f1867-6660-4669-991c-5fd99148a2d1": [
+          {
+            "id": "602f1867-6660-4669-991c-5fd99148a2d1",
+            "username": "author_c4bbc0e6-f50",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-02": {
+      "status": "PASS",
+      "durationMs": 397,
+      "startedAt": "2026-12-21T18:47:30.588Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+            "username": "owner_49c820be-9f5",
+            "email": "owner_49c820be-9f5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.626Z"
+          },
+          "violations": [
+            {
+              "report_id": "0c86d0d3-cc6c-4fb4-9c72-4d14e11fe467",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.804Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+            "username": "owner_49c820be-9f5",
+            "email": "owner_49c820be-9f5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.626Z"
+          },
+          "violations": [
+            {
+              "report_id": "0c86d0d3-cc6c-4fb4-9c72-4d14e11fe467",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.804Z"
+            },
+            {
+              "report_id": "1d21a95f-8cbb-4212-a22d-209b007b50d8",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.847Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+            "username": "owner_49c820be-9f5",
+            "email": "owner_49c820be-9f5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.626Z"
+          },
+          "violations": [
+            {
+              "report_id": "0c86d0d3-cc6c-4fb4-9c72-4d14e11fe467",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.804Z"
+            },
+            {
+              "report_id": "1d21a95f-8cbb-4212-a22d-209b007b50d8",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.847Z"
+            },
+            {
+              "report_id": "f48469de-4009-4b49-87ed-1882af6d4c2c",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.881Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+            "username": "owner_49c820be-9f5",
+            "email": "owner_49c820be-9f5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:30.626Z"
+          },
+          "violations": [
+            {
+              "report_id": "0c86d0d3-cc6c-4fb4-9c72-4d14e11fe467",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.804Z"
+            },
+            {
+              "report_id": "1d21a95f-8cbb-4212-a22d-209b007b50d8",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.847Z"
+            },
+            {
+              "report_id": "f48469de-4009-4b49-87ed-1882af6d4c2c",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.881Z"
+            },
+            {
+              "report_id": "3ec2068e-fef7-421a-99de-b631894fd5ed",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.917Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+            "username": "owner_49c820be-9f5",
+            "email": "owner_49c820be-9f5@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:30.953Z",
+            "createdAt": "2026-12-21T18:47:30.626Z"
+          },
+          "violations": [
+            {
+              "report_id": "0c86d0d3-cc6c-4fb4-9c72-4d14e11fe467",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.804Z"
+            },
+            {
+              "report_id": "1d21a95f-8cbb-4212-a22d-209b007b50d8",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.847Z"
+            },
+            {
+              "report_id": "f48469de-4009-4b49-87ed-1882af6d4c2c",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.881Z"
+            },
+            {
+              "report_id": "3ec2068e-fef7-421a-99de-b631894fd5ed",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.917Z"
+            },
+            {
+              "report_id": "f31b282d-0c58-4a01-a7b4-3996939cca56",
+              "user_id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+              "created_at": "2026-12-21T18:47:30.952Z"
+            }
+          ]
+        },
+        "account:3fd774f6-9f10-4cb6-806f-fd7487eccd02": [
+          {
+            "id": "3fd774f6-9f10-4cb6-806f-fd7487eccd02",
+            "username": "owner_49c820be-9f5",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:30.953Z"
+          }
+        ],
+        "account:e9c0b908-d5f5-4eff-8ba9-5b428180bf41": [
+          {
+            "id": "e9c0b908-d5f5-4eff-8ba9-5b428180bf41",
+            "username": "author_6f9fc493-098",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-03": {
+      "status": "PASS",
+      "durationMs": 663,
+      "startedAt": "2026-12-21T18:47:30.988Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+            "username": "owner_75c695c9-28c",
+            "email": "owner_75c695c9-28c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.025Z"
+          },
+          "violations": [
+            {
+              "report_id": "a713eabc-dbeb-4c95-b5f4-fb5fd4ed4e0f",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.204Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+            "username": "owner_75c695c9-28c",
+            "email": "owner_75c695c9-28c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.025Z"
+          },
+          "violations": [
+            {
+              "report_id": "a713eabc-dbeb-4c95-b5f4-fb5fd4ed4e0f",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.204Z"
+            },
+            {
+              "report_id": "62d850b0-7461-4a8d-ac69-1b3841ead7a0",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.247Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+            "username": "owner_75c695c9-28c",
+            "email": "owner_75c695c9-28c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.025Z"
+          },
+          "violations": [
+            {
+              "report_id": "a713eabc-dbeb-4c95-b5f4-fb5fd4ed4e0f",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.204Z"
+            },
+            {
+              "report_id": "62d850b0-7461-4a8d-ac69-1b3841ead7a0",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.247Z"
+            },
+            {
+              "report_id": "b654065d-c7fc-4b38-8ae9-2b326929046c",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.283Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+            "username": "owner_75c695c9-28c",
+            "email": "owner_75c695c9-28c@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.025Z"
+          },
+          "violations": [
+            {
+              "report_id": "a713eabc-dbeb-4c95-b5f4-fb5fd4ed4e0f",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.204Z"
+            },
+            {
+              "report_id": "62d850b0-7461-4a8d-ac69-1b3841ead7a0",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.247Z"
+            },
+            {
+              "report_id": "b654065d-c7fc-4b38-8ae9-2b326929046c",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.283Z"
+            },
+            {
+              "report_id": "b06b7d4c-7723-4873-a747-1e88379eee75",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.319Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+            "username": "owner_75c695c9-28c",
+            "email": "owner_75c695c9-28c@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:31.354Z",
+            "createdAt": "2026-12-21T18:47:31.025Z"
+          },
+          "violations": [
+            {
+              "report_id": "a713eabc-dbeb-4c95-b5f4-fb5fd4ed4e0f",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.204Z"
+            },
+            {
+              "report_id": "62d850b0-7461-4a8d-ac69-1b3841ead7a0",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.247Z"
+            },
+            {
+              "report_id": "b654065d-c7fc-4b38-8ae9-2b326929046c",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.283Z"
+            },
+            {
+              "report_id": "b06b7d4c-7723-4873-a747-1e88379eee75",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.319Z"
+            },
+            {
+              "report_id": "340bf8d8-9e81-4177-a70f-ca91fa9889dd",
+              "user_id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+              "created_at": "2026-12-21T18:47:31.354Z"
+            }
+          ]
+        },
+        "account:90aa03aa-0e12-4a36-a975-b919d3277718": [
+          {
+            "id": "90aa03aa-0e12-4a36-a975-b919d3277718",
+            "username": "owner_75c695c9-28c",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:31.354Z"
+          }
+        ],
+        "account:840c96a7-9180-4697-99a6-8c1ff6ef09d3": [
+          {
+            "id": "840c96a7-9180-4697-99a6-8c1ff6ef09d3",
+            "username": "author_e575933b-628",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-04": {
+      "status": "PASS",
+      "durationMs": 684,
+      "startedAt": "2026-12-21T18:47:31.652Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+            "username": "owner_ecc64d4e-f11",
+            "email": "owner_ecc64d4e-f11@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.692Z"
+          },
+          "violations": [
+            {
+              "report_id": "48933036-3967-4e9e-b539-a862d1cbb04c",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.887Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+            "username": "owner_ecc64d4e-f11",
+            "email": "owner_ecc64d4e-f11@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.692Z"
+          },
+          "violations": [
+            {
+              "report_id": "48933036-3967-4e9e-b539-a862d1cbb04c",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.887Z"
+            },
+            {
+              "report_id": "675a1d18-3635-474c-9579-5953c93ed40a",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.924Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+            "username": "owner_ecc64d4e-f11",
+            "email": "owner_ecc64d4e-f11@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.692Z"
+          },
+          "violations": [
+            {
+              "report_id": "48933036-3967-4e9e-b539-a862d1cbb04c",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.887Z"
+            },
+            {
+              "report_id": "675a1d18-3635-474c-9579-5953c93ed40a",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.924Z"
+            },
+            {
+              "report_id": "2ccc7034-3687-43a1-aaba-0757a16d881f",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.962Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+            "username": "owner_ecc64d4e-f11",
+            "email": "owner_ecc64d4e-f11@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:31.692Z"
+          },
+          "violations": [
+            {
+              "report_id": "48933036-3967-4e9e-b539-a862d1cbb04c",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.887Z"
+            },
+            {
+              "report_id": "675a1d18-3635-474c-9579-5953c93ed40a",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.924Z"
+            },
+            {
+              "report_id": "2ccc7034-3687-43a1-aaba-0757a16d881f",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.962Z"
+            },
+            {
+              "report_id": "215bc907-ce57-480b-a5ac-132759cecde2",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:32.004Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+            "username": "owner_ecc64d4e-f11",
+            "email": "owner_ecc64d4e-f11@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:32.040Z",
+            "createdAt": "2026-12-21T18:47:31.692Z"
+          },
+          "violations": [
+            {
+              "report_id": "48933036-3967-4e9e-b539-a862d1cbb04c",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.887Z"
+            },
+            {
+              "report_id": "675a1d18-3635-474c-9579-5953c93ed40a",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.924Z"
+            },
+            {
+              "report_id": "2ccc7034-3687-43a1-aaba-0757a16d881f",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:31.962Z"
+            },
+            {
+              "report_id": "215bc907-ce57-480b-a5ac-132759cecde2",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:32.004Z"
+            },
+            {
+              "report_id": "5a561b20-a14d-4724-8cd9-784dd3c7123e",
+              "user_id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+              "created_at": "2026-12-21T18:47:32.040Z"
+            }
+          ]
+        },
+        "account:a4029ab0-afc9-4121-9fa5-f30cb87e3adf": [
+          {
+            "id": "a4029ab0-afc9-4121-9fa5-f30cb87e3adf",
+            "username": "owner_ecc64d4e-f11",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:32.040Z"
+          }
+        ],
+        "account:d83b9c86-c9b8-4e8b-a6cc-20b673dbf935": [
+          {
+            "id": "d83b9c86-c9b8-4e8b-a6cc-20b673dbf935",
+            "username": "author_ab72a9b1-f23",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-05": {
+      "status": "PASS",
+      "durationMs": 697,
+      "startedAt": "2026-12-21T18:47:32.337Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+            "username": "owner_fdf77369-d03",
+            "email": "owner_fdf77369-d03@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:32.376Z"
+          },
+          "violations": [
+            {
+              "report_id": "594d806a-34fd-46cf-81b4-f9aca4612989",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.567Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+            "username": "owner_fdf77369-d03",
+            "email": "owner_fdf77369-d03@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:32.376Z"
+          },
+          "violations": [
+            {
+              "report_id": "594d806a-34fd-46cf-81b4-f9aca4612989",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.567Z"
+            },
+            {
+              "report_id": "becabcfe-58ca-45a8-9d01-c772d630289d",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.618Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+            "username": "owner_fdf77369-d03",
+            "email": "owner_fdf77369-d03@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:32.376Z"
+          },
+          "violations": [
+            {
+              "report_id": "594d806a-34fd-46cf-81b4-f9aca4612989",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.567Z"
+            },
+            {
+              "report_id": "becabcfe-58ca-45a8-9d01-c772d630289d",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.618Z"
+            },
+            {
+              "report_id": "16e3383e-6b87-4b05-aa76-4dfe727bf3f1",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.658Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+            "username": "owner_fdf77369-d03",
+            "email": "owner_fdf77369-d03@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:32.376Z"
+          },
+          "violations": [
+            {
+              "report_id": "594d806a-34fd-46cf-81b4-f9aca4612989",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.567Z"
+            },
+            {
+              "report_id": "becabcfe-58ca-45a8-9d01-c772d630289d",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.618Z"
+            },
+            {
+              "report_id": "16e3383e-6b87-4b05-aa76-4dfe727bf3f1",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.658Z"
+            },
+            {
+              "report_id": "aaf6b355-723f-45ab-82bb-7f408a618809",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.694Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+            "username": "owner_fdf77369-d03",
+            "email": "owner_fdf77369-d03@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:32.730Z",
+            "createdAt": "2026-12-21T18:47:32.376Z"
+          },
+          "violations": [
+            {
+              "report_id": "594d806a-34fd-46cf-81b4-f9aca4612989",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.567Z"
+            },
+            {
+              "report_id": "becabcfe-58ca-45a8-9d01-c772d630289d",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.618Z"
+            },
+            {
+              "report_id": "16e3383e-6b87-4b05-aa76-4dfe727bf3f1",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.658Z"
+            },
+            {
+              "report_id": "aaf6b355-723f-45ab-82bb-7f408a618809",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.694Z"
+            },
+            {
+              "report_id": "e5943cce-ed54-49f9-b920-17d529a25845",
+              "user_id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+              "created_at": "2026-12-21T18:47:32.729Z"
+            }
+          ]
+        },
+        "account:9d7198e5-30ed-4e80-9f49-ea093752ff94": [
+          {
+            "id": "9d7198e5-30ed-4e80-9f49-ea093752ff94",
+            "username": "owner_fdf77369-d03",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:32.730Z"
+          }
+        ],
+        "account:db746b46-2d4a-4d10-a776-bfdedd30f4a7": [
+          {
+            "id": "db746b46-2d4a-4d10-a776-bfdedd30f4a7",
+            "username": "author_17520f9a-c28",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-06": {
+      "status": "PASS",
+      "durationMs": 736,
+      "startedAt": "2026-12-21T18:47:33.035Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+            "username": "owner_3ab32dc6-a10",
+            "email": "owner_3ab32dc6-a10@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.073Z"
+          },
+          "violations": [
+            {
+              "report_id": "6bae1f24-e193-44b1-b620-4dbaa0e9ee51",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.266Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+            "username": "owner_3ab32dc6-a10",
+            "email": "owner_3ab32dc6-a10@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.073Z"
+          },
+          "violations": [
+            {
+              "report_id": "6bae1f24-e193-44b1-b620-4dbaa0e9ee51",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.266Z"
+            },
+            {
+              "report_id": "f3dabbe4-9430-4e21-880a-9a4d56c526c5",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.318Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+            "username": "owner_3ab32dc6-a10",
+            "email": "owner_3ab32dc6-a10@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.073Z"
+          },
+          "violations": [
+            {
+              "report_id": "6bae1f24-e193-44b1-b620-4dbaa0e9ee51",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.266Z"
+            },
+            {
+              "report_id": "f3dabbe4-9430-4e21-880a-9a4d56c526c5",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.318Z"
+            },
+            {
+              "report_id": "144c8651-b36f-48b9-9edd-7052430b9251",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.352Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+            "username": "owner_3ab32dc6-a10",
+            "email": "owner_3ab32dc6-a10@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.073Z"
+          },
+          "violations": [
+            {
+              "report_id": "6bae1f24-e193-44b1-b620-4dbaa0e9ee51",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.266Z"
+            },
+            {
+              "report_id": "f3dabbe4-9430-4e21-880a-9a4d56c526c5",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.318Z"
+            },
+            {
+              "report_id": "144c8651-b36f-48b9-9edd-7052430b9251",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.352Z"
+            },
+            {
+              "report_id": "80e2aeb3-bd2c-4bb0-b050-d47d4a71e1ae",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.387Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+            "username": "owner_3ab32dc6-a10",
+            "email": "owner_3ab32dc6-a10@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:33.426Z",
+            "createdAt": "2026-12-21T18:47:33.073Z"
+          },
+          "violations": [
+            {
+              "report_id": "6bae1f24-e193-44b1-b620-4dbaa0e9ee51",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.266Z"
+            },
+            {
+              "report_id": "f3dabbe4-9430-4e21-880a-9a4d56c526c5",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.318Z"
+            },
+            {
+              "report_id": "144c8651-b36f-48b9-9edd-7052430b9251",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.352Z"
+            },
+            {
+              "report_id": "80e2aeb3-bd2c-4bb0-b050-d47d4a71e1ae",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.387Z"
+            },
+            {
+              "report_id": "f11e8086-1c38-4bb5-a105-dbb61156d4b2",
+              "user_id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+              "created_at": "2026-12-21T18:47:33.426Z"
+            }
+          ]
+        },
+        "account:9bbe3864-8149-4d97-9f87-edb6da16ee68": [
+          {
+            "id": "9bbe3864-8149-4d97-9f87-edb6da16ee68",
+            "username": "owner_3ab32dc6-a10",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:33.426Z"
+          }
+        ],
+        "account:ec9d6023-042d-4999-99ed-af19a3562424": [
+          {
+            "id": "ec9d6023-042d-4999-99ed-af19a3562424",
+            "username": "author_e26dde75-67e",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-07": {
+      "status": "PASS",
+      "durationMs": 699,
+      "startedAt": "2026-12-21T18:47:33.773Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "3b794a08-34e0-498d-aa15-929c57325202",
+            "username": "owner_cb4b90b3-ae6",
+            "email": "owner_cb4b90b3-ae6@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.812Z"
+          },
+          "violations": [
+            {
+              "report_id": "3aad8c11-7b7f-4c52-840f-89ca663fa70b",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.005Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "3b794a08-34e0-498d-aa15-929c57325202",
+            "username": "owner_cb4b90b3-ae6",
+            "email": "owner_cb4b90b3-ae6@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.812Z"
+          },
+          "violations": [
+            {
+              "report_id": "3aad8c11-7b7f-4c52-840f-89ca663fa70b",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.005Z"
+            },
+            {
+              "report_id": "b2f3f14a-c653-451d-b8f6-4bb4a5d1dc9c",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.043Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "3b794a08-34e0-498d-aa15-929c57325202",
+            "username": "owner_cb4b90b3-ae6",
+            "email": "owner_cb4b90b3-ae6@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.812Z"
+          },
+          "violations": [
+            {
+              "report_id": "3aad8c11-7b7f-4c52-840f-89ca663fa70b",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.005Z"
+            },
+            {
+              "report_id": "b2f3f14a-c653-451d-b8f6-4bb4a5d1dc9c",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.043Z"
+            },
+            {
+              "report_id": "81cbf665-ace1-43e0-9b5b-81eb136df6b2",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.078Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "3b794a08-34e0-498d-aa15-929c57325202",
+            "username": "owner_cb4b90b3-ae6",
+            "email": "owner_cb4b90b3-ae6@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:33.812Z"
+          },
+          "violations": [
+            {
+              "report_id": "3aad8c11-7b7f-4c52-840f-89ca663fa70b",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.005Z"
+            },
+            {
+              "report_id": "b2f3f14a-c653-451d-b8f6-4bb4a5d1dc9c",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.043Z"
+            },
+            {
+              "report_id": "81cbf665-ace1-43e0-9b5b-81eb136df6b2",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.078Z"
+            },
+            {
+              "report_id": "a9a35789-5d41-4e45-89bf-23db1d77c2ba",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.113Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "3b794a08-34e0-498d-aa15-929c57325202",
+            "username": "owner_cb4b90b3-ae6",
+            "email": "owner_cb4b90b3-ae6@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:34.148Z",
+            "createdAt": "2026-12-21T18:47:33.812Z"
+          },
+          "violations": [
+            {
+              "report_id": "3aad8c11-7b7f-4c52-840f-89ca663fa70b",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.005Z"
+            },
+            {
+              "report_id": "b2f3f14a-c653-451d-b8f6-4bb4a5d1dc9c",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.043Z"
+            },
+            {
+              "report_id": "81cbf665-ace1-43e0-9b5b-81eb136df6b2",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.078Z"
+            },
+            {
+              "report_id": "a9a35789-5d41-4e45-89bf-23db1d77c2ba",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.113Z"
+            },
+            {
+              "report_id": "cad3781f-b7ce-4097-965a-79adeab5902b",
+              "user_id": "3b794a08-34e0-498d-aa15-929c57325202",
+              "created_at": "2026-12-21T18:47:34.148Z"
+            }
+          ]
+        },
+        "account:3b794a08-34e0-498d-aa15-929c57325202": [
+          {
+            "id": "3b794a08-34e0-498d-aa15-929c57325202",
+            "username": "owner_cb4b90b3-ae6",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:34.148Z"
+          }
+        ],
+        "account:59b28828-5204-447b-abdc-940df9f5c728": [
+          {
+            "id": "59b28828-5204-447b-abdc-940df9f5c728",
+            "username": "author_d7404890-3b8",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-08": {
+      "status": "PASS",
+      "durationMs": 796,
+      "startedAt": "2026-12-21T18:47:34.473Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+            "username": "owner_662ae866-765",
+            "email": "owner_662ae866-765@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:34.511Z"
+          },
+          "violations": [
+            {
+              "report_id": "5c6e1349-b65e-492b-9f6c-f3f13205c10b",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.703Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+            "username": "owner_662ae866-765",
+            "email": "owner_662ae866-765@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:34.511Z"
+          },
+          "violations": [
+            {
+              "report_id": "5c6e1349-b65e-492b-9f6c-f3f13205c10b",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.703Z"
+            },
+            {
+              "report_id": "3820e415-79f0-46fc-aedc-b1fb4ae4de57",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.754Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+            "username": "owner_662ae866-765",
+            "email": "owner_662ae866-765@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:34.511Z"
+          },
+          "violations": [
+            {
+              "report_id": "5c6e1349-b65e-492b-9f6c-f3f13205c10b",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.703Z"
+            },
+            {
+              "report_id": "3820e415-79f0-46fc-aedc-b1fb4ae4de57",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.754Z"
+            },
+            {
+              "report_id": "a32936c9-8af7-44cc-b4fc-2c74c32e9483",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.790Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+            "username": "owner_662ae866-765",
+            "email": "owner_662ae866-765@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:34.511Z"
+          },
+          "violations": [
+            {
+              "report_id": "5c6e1349-b65e-492b-9f6c-f3f13205c10b",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.703Z"
+            },
+            {
+              "report_id": "3820e415-79f0-46fc-aedc-b1fb4ae4de57",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.754Z"
+            },
+            {
+              "report_id": "a32936c9-8af7-44cc-b4fc-2c74c32e9483",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.790Z"
+            },
+            {
+              "report_id": "7e3ee8d8-f707-4f4b-99da-9c34619f0a0d",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.824Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+            "username": "owner_662ae866-765",
+            "email": "owner_662ae866-765@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:34.861Z",
+            "createdAt": "2026-12-21T18:47:34.511Z"
+          },
+          "violations": [
+            {
+              "report_id": "5c6e1349-b65e-492b-9f6c-f3f13205c10b",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.703Z"
+            },
+            {
+              "report_id": "3820e415-79f0-46fc-aedc-b1fb4ae4de57",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.754Z"
+            },
+            {
+              "report_id": "a32936c9-8af7-44cc-b4fc-2c74c32e9483",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.790Z"
+            },
+            {
+              "report_id": "7e3ee8d8-f707-4f4b-99da-9c34619f0a0d",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.824Z"
+            },
+            {
+              "report_id": "7685d588-c2fa-404a-8ef7-a71eabb88b13",
+              "user_id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+              "created_at": "2026-12-21T18:47:34.860Z"
+            }
+          ]
+        },
+        "account:c42b9475-b71b-4ca5-9aa6-ae749c122300": [
+          {
+            "id": "c42b9475-b71b-4ca5-9aa6-ae749c122300",
+            "username": "owner_662ae866-765",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:34.861Z"
+          }
+        ],
+        "account:0c2ca6c1-c0dd-4a1a-a51e-545b95fe59a1": [
+          {
+            "id": "0c2ca6c1-c0dd-4a1a-a51e-545b95fe59a1",
+            "username": "author_afea4d53-f1c",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-09": {
+      "status": "PASS",
+      "durationMs": 928,
+      "startedAt": "2026-12-21T18:47:35.271Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "e4318b2b-d099-4361-824d-757208262891",
+            "username": "owner_9ea1d52c-ad5",
+            "email": "owner_9ea1d52c-ad5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:35.309Z"
+          },
+          "violations": [
+            {
+              "report_id": "72325289-a29a-4b85-b63b-bf187e14f823",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.500Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "e4318b2b-d099-4361-824d-757208262891",
+            "username": "owner_9ea1d52c-ad5",
+            "email": "owner_9ea1d52c-ad5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:35.309Z"
+          },
+          "violations": [
+            {
+              "report_id": "72325289-a29a-4b85-b63b-bf187e14f823",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.500Z"
+            },
+            {
+              "report_id": "419bb27b-7b74-43ec-98dd-ffb4a2ca5369",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.546Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "e4318b2b-d099-4361-824d-757208262891",
+            "username": "owner_9ea1d52c-ad5",
+            "email": "owner_9ea1d52c-ad5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:35.309Z"
+          },
+          "violations": [
+            {
+              "report_id": "72325289-a29a-4b85-b63b-bf187e14f823",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.500Z"
+            },
+            {
+              "report_id": "419bb27b-7b74-43ec-98dd-ffb4a2ca5369",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.546Z"
+            },
+            {
+              "report_id": "a182a1f6-10d9-4fb2-ab88-9d327fa49ac7",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.581Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "e4318b2b-d099-4361-824d-757208262891",
+            "username": "owner_9ea1d52c-ad5",
+            "email": "owner_9ea1d52c-ad5@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:35.309Z"
+          },
+          "violations": [
+            {
+              "report_id": "72325289-a29a-4b85-b63b-bf187e14f823",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.500Z"
+            },
+            {
+              "report_id": "419bb27b-7b74-43ec-98dd-ffb4a2ca5369",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.546Z"
+            },
+            {
+              "report_id": "a182a1f6-10d9-4fb2-ab88-9d327fa49ac7",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.581Z"
+            },
+            {
+              "report_id": "a3a7f7cb-66ef-4019-8b37-a20eb2f761f2",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.615Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "e4318b2b-d099-4361-824d-757208262891",
+            "username": "owner_9ea1d52c-ad5",
+            "email": "owner_9ea1d52c-ad5@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:35.651Z",
+            "createdAt": "2026-12-21T18:47:35.309Z"
+          },
+          "violations": [
+            {
+              "report_id": "72325289-a29a-4b85-b63b-bf187e14f823",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.500Z"
+            },
+            {
+              "report_id": "419bb27b-7b74-43ec-98dd-ffb4a2ca5369",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.546Z"
+            },
+            {
+              "report_id": "a182a1f6-10d9-4fb2-ab88-9d327fa49ac7",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.581Z"
+            },
+            {
+              "report_id": "a3a7f7cb-66ef-4019-8b37-a20eb2f761f2",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.615Z"
+            },
+            {
+              "report_id": "dc169f29-3b28-4675-a839-f12de5fadc32",
+              "user_id": "e4318b2b-d099-4361-824d-757208262891",
+              "created_at": "2026-12-21T18:47:35.650Z"
+            }
+          ]
+        },
+        "audit:e4318b2b-d099-4361-824d-757208262891": [
+          {
+            "id": "f73227cb-b41f-4f7c-ae92-69da2e71c1b5",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "userDeleted",
+            "object_type": "user",
+            "object_id": "e4318b2b-d099-4361-824d-757208262891",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:36.015Z"
+          }
+        ],
+        "deleted-account": {
+          "id": "e4318b2b-d099-4361-824d-757208262891",
+          "absent": true,
+          "loginStatus": 401
+        },
+        "account:e4318b2b-d099-4361-824d-757208262891": [],
+        "account:2c9e3a6b-7e17-47f8-b0f5-85a25831a5e6": [
+          {
+            "id": "2c9e3a6b-7e17-47f8-b0f5-85a25831a5e6",
+            "username": "author_89b7681d-e19",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-10": {
+      "status": "PASS",
+      "durationMs": 1201,
+      "startedAt": "2026-12-21T18:47:36.201Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "username": "owner_5fe93194-aca",
+            "email": "owner_5fe93194-aca@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:36.238Z"
+          },
+          "violations": [
+            {
+              "report_id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.570Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "username": "owner_5fe93194-aca",
+            "email": "owner_5fe93194-aca@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:36.238Z"
+          },
+          "violations": [
+            {
+              "report_id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.570Z"
+            },
+            {
+              "report_id": "4efd2c82-53c6-4d04-b78a-7f74084a998b",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.625Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "username": "owner_5fe93194-aca",
+            "email": "owner_5fe93194-aca@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:36.238Z"
+          },
+          "violations": [
+            {
+              "report_id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.570Z"
+            },
+            {
+              "report_id": "4efd2c82-53c6-4d04-b78a-7f74084a998b",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.625Z"
+            },
+            {
+              "report_id": "5cc749db-dda9-42fd-bb73-987823e97cf2",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.664Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "username": "owner_5fe93194-aca",
+            "email": "owner_5fe93194-aca@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:36.238Z"
+          },
+          "violations": [
+            {
+              "report_id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.570Z"
+            },
+            {
+              "report_id": "4efd2c82-53c6-4d04-b78a-7f74084a998b",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.625Z"
+            },
+            {
+              "report_id": "5cc749db-dda9-42fd-bb73-987823e97cf2",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.664Z"
+            },
+            {
+              "report_id": "559b26b4-ee64-40e4-aecd-09a5a503705a",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.699Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "username": "owner_5fe93194-aca",
+            "email": "owner_5fe93194-aca@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:36.735Z",
+            "createdAt": "2026-12-21T18:47:36.238Z"
+          },
+          "violations": [
+            {
+              "report_id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.570Z"
+            },
+            {
+              "report_id": "4efd2c82-53c6-4d04-b78a-7f74084a998b",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.625Z"
+            },
+            {
+              "report_id": "5cc749db-dda9-42fd-bb73-987823e97cf2",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.664Z"
+            },
+            {
+              "report_id": "559b26b4-ee64-40e4-aecd-09a5a503705a",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.699Z"
+            },
+            {
+              "report_id": "e49671b5-a09f-4d13-bbf7-a251b179f08a",
+              "user_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+              "created_at": "2026-12-21T18:47:36.734Z"
+            }
+          ]
+        },
+        "content-before:4bd73b74-15c4-429d-a06c-674ca8d90a87": {
+          "stored": {
+            "id": "4bd73b74-15c4-429d-a06c-674ca8d90a87",
+            "name": "Acceptance 6f49d8b2-a0b0-44ee-8a76-3617a2cd9b7b",
+            "description": "",
+            "type": "2d",
+            "file_key": "assets/5cbd7996-98ec-4536-af30-1f0d7e988a97",
+            "file_name": "asset.png",
+            "file_size": 68,
+            "content_type": "image/png",
+            "download_count": 0,
+            "created_at": "2026-12-21T18:47:36.511Z",
+            "updated_at": "2026-12-21T18:47:36.511Z",
+            "owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "preview_key": "previews/d9b4ec32-7b36-4499-a1ae-6f863bd89b22",
+            "preview_content_type": "image/png"
+          },
+          "collection": {
+            "id": "98a4f813-a65e-4cd6-a0a9-5077dcde51d2",
+            "ownerId": "163dd078-78b9-4158-b783-90db0559397b",
+            "name": "Collection 2a9c9943-08f6-4fe7-95ab-694b1997f67d",
+            "description": "",
+            "createdAt": "2026-12-21T18:47:36.758Z"
+          },
+          "rejected": {
+            "id": "723a0cb0-b46f-4926-a58f-21e88cb13d9d",
+            "assetId": "4bd73b74-15c4-429d-a06c-674ca8d90a87",
+            "assetName": "Acceptance 6f49d8b2-a0b0-44ee-8a76-3617a2cd9b7b",
+            "assetOwnerId": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "authorId": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:36.768Z",
+            "decidedAt": null,
+            "decidedById": null
+          },
+          "open": {
+            "id": "5e25aff3-e8b4-46a5-a146-b757f478f865",
+            "assetId": "4bd73b74-15c4-429d-a06c-674ca8d90a87",
+            "assetName": "Acceptance 6f49d8b2-a0b0-44ee-8a76-3617a2cd9b7b",
+            "assetOwnerId": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "authorId": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "spam",
+            "status": "open",
+            "createdAt": "2026-12-21T18:47:36.777Z",
+            "decidedAt": null,
+            "decidedById": null
+          }
+        },
+        "audit:9e507c5d-8a5b-4d8f-8f80-876e18a184e4": [
+          {
+            "id": "37544b80-35e5-49c4-a95e-ee8d60df10c1",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "userDeleted",
+            "object_type": "user",
+            "object_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:37.151Z"
+          }
+        ],
+        "deleted-account": {
+          "id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+          "absent": true,
+          "loginStatus": 401
+        },
+        "report:6a9176ef-5c74-4868-9d1f-ffc0f0f238c4": [],
+        "report:01a72d4f-df95-4846-934b-100a81925c32": [
+          {
+            "id": "01a72d4f-df95-4846-934b-100a81925c32",
+            "asset_id": "89feb9b0-526c-4d3d-87d1-f6ac874e614a",
+            "asset_owner_id": "88e67be1-b9e4-4083-ad20-4763e78bb478",
+            "author_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.494Z",
+            "created_at": "2026-12-21T18:47:36.485Z",
+            "asset_name": "Acceptance bfee198a-7599-4795-a6e8-5b53a1f17665"
+          }
+        ],
+        "report:d27f93b9-c4a0-4176-a9f2-f478f5471981": [
+          {
+            "id": "d27f93b9-c4a0-4176-a9f2-f478f5471981",
+            "asset_id": "89feb9b0-526c-4d3d-87d1-f6ac874e614a",
+            "asset_owner_id": "88e67be1-b9e4-4083-ad20-4763e78bb478",
+            "author_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "reason": "spam",
+            "status": "rejected",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.477Z",
+            "created_at": "2026-12-21T18:47:36.433Z",
+            "asset_name": "Acceptance bfee198a-7599-4795-a6e8-5b53a1f17665"
+          }
+        ],
+        "report:b1c2811d-4242-4dd0-a75b-693a603deb17": [
+          {
+            "id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+            "asset_id": null,
+            "asset_owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "author_id": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "inappropriateContent",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.575Z",
+            "created_at": "2026-12-21T18:47:36.562Z",
+            "asset_name": "Acceptance 6f49d8b2-a0b0-44ee-8a76-3617a2cd9b7b"
+          }
+        ],
+        "audit:b1c2811d-4242-4dd0-a75b-693a603deb17": [
+          {
+            "id": "75e43151-98e6-4ee4-bd9b-fcc1efdf68f7",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "reportResolved",
+            "object_type": "report",
+            "object_id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:36.577Z"
+          }
+        ],
+        "deleted-asset:4bd73b74-15c4-429d-a06c-674ca8d90a87": {
+          "removed": true,
+          "keptReport": {
+            "id": "b1c2811d-4242-4dd0-a75b-693a603deb17",
+            "asset_id": null,
+            "asset_owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "author_id": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "inappropriateContent",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.575Z",
+            "created_at": "2026-12-21T18:47:36.562Z",
+            "asset_name": "Acceptance 6f49d8b2-a0b0-44ee-8a76-3617a2cd9b7b"
+          },
+          "removedObjectKeys": [
+            "assets/5cbd7996-98ec-4536-af30-1f0d7e988a97",
+            "previews/d9b4ec32-7b36-4499-a1ae-6f863bd89b22"
+          ]
+        },
+        "report:4efd2c82-53c6-4d04-b78a-7f74084a998b": [
+          {
+            "id": "4efd2c82-53c6-4d04-b78a-7f74084a998b",
+            "asset_id": null,
+            "asset_owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "author_id": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "copyright",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.629Z",
+            "created_at": "2026-12-21T18:47:36.619Z",
+            "asset_name": "Acceptance 5cc78776-d87b-4532-a818-26ecee746fd5"
+          }
+        ],
+        "report:5cc749db-dda9-42fd-bb73-987823e97cf2": [
+          {
+            "id": "5cc749db-dda9-42fd-bb73-987823e97cf2",
+            "asset_id": null,
+            "asset_owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "author_id": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "spam",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.666Z",
+            "created_at": "2026-12-21T18:47:36.660Z",
+            "asset_name": "Acceptance d8e5a55a-dec6-439e-8f79-bbcfaece08f7"
+          }
+        ],
+        "report:559b26b4-ee64-40e4-aecd-09a5a503705a": [
+          {
+            "id": "559b26b4-ee64-40e4-aecd-09a5a503705a",
+            "asset_id": null,
+            "asset_owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "author_id": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "brokenFile",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.701Z",
+            "created_at": "2026-12-21T18:47:36.694Z",
+            "asset_name": "Acceptance fc0e33f9-4097-4895-a55d-ebbd52d4b783"
+          }
+        ],
+        "report:e49671b5-a09f-4d13-bbf7-a251b179f08a": [
+          {
+            "id": "e49671b5-a09f-4d13-bbf7-a251b179f08a",
+            "asset_id": null,
+            "asset_owner_id": "9e507c5d-8a5b-4d8f-8f80-876e18a184e4",
+            "author_id": "163dd078-78b9-4158-b783-90db0559397b",
+            "reason": "other",
+            "status": "resolved",
+            "decided_by": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "decided_at": "2026-12-21T18:47:36.737Z",
+            "created_at": "2026-12-21T18:47:36.729Z",
+            "asset_name": "Acceptance 8f17ffca-425f-40c2-9e36-dc0aa1fc2149"
+          }
+        ],
+        "account:9e507c5d-8a5b-4d8f-8f80-876e18a184e4": [],
+        "account:163dd078-78b9-4158-b783-90db0559397b": [
+          {
+            "id": "163dd078-78b9-4158-b783-90db0559397b",
+            "username": "author_dafe8769-42c",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:88e67be1-b9e4-4083-ad20-4763e78bb478": [
+          {
+            "id": "88e67be1-b9e4-4083-ad20-4763e78bb478",
+            "username": "unrelated_26709ad3-108",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-11": {
+      "status": "PASS",
+      "durationMs": 835,
+      "startedAt": "2026-12-21T18:47:37.403Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+            "username": "owner_af9d3a75-e18",
+            "email": "owner_af9d3a75-e18@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:37.441Z"
+          },
+          "violations": [
+            {
+              "report_id": "97428165-7873-4128-ba64-1769a8665990",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.623Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+            "username": "owner_af9d3a75-e18",
+            "email": "owner_af9d3a75-e18@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:37.441Z"
+          },
+          "violations": [
+            {
+              "report_id": "97428165-7873-4128-ba64-1769a8665990",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.623Z"
+            },
+            {
+              "report_id": "6717f52a-bd3c-483c-88c9-4abc136c3b9c",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.668Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+            "username": "owner_af9d3a75-e18",
+            "email": "owner_af9d3a75-e18@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:37.441Z"
+          },
+          "violations": [
+            {
+              "report_id": "97428165-7873-4128-ba64-1769a8665990",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.623Z"
+            },
+            {
+              "report_id": "6717f52a-bd3c-483c-88c9-4abc136c3b9c",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.668Z"
+            },
+            {
+              "report_id": "fc0c93fb-5e06-4628-83a9-dceac7580186",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.703Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+            "username": "owner_af9d3a75-e18",
+            "email": "owner_af9d3a75-e18@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:37.441Z"
+          },
+          "violations": [
+            {
+              "report_id": "97428165-7873-4128-ba64-1769a8665990",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.623Z"
+            },
+            {
+              "report_id": "6717f52a-bd3c-483c-88c9-4abc136c3b9c",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.668Z"
+            },
+            {
+              "report_id": "fc0c93fb-5e06-4628-83a9-dceac7580186",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.703Z"
+            },
+            {
+              "report_id": "0968e9a6-63f2-4f1c-bfbb-e12d10623c72",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.737Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+            "username": "owner_af9d3a75-e18",
+            "email": "owner_af9d3a75-e18@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:37.773Z",
+            "createdAt": "2026-12-21T18:47:37.441Z"
+          },
+          "violations": [
+            {
+              "report_id": "97428165-7873-4128-ba64-1769a8665990",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.623Z"
+            },
+            {
+              "report_id": "6717f52a-bd3c-483c-88c9-4abc136c3b9c",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.668Z"
+            },
+            {
+              "report_id": "fc0c93fb-5e06-4628-83a9-dceac7580186",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.703Z"
+            },
+            {
+              "report_id": "0968e9a6-63f2-4f1c-bfbb-e12d10623c72",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.737Z"
+            },
+            {
+              "report_id": "2fa35356-bcd8-4219-bfaa-e7575a66838f",
+              "user_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+              "created_at": "2026-12-21T18:47:37.772Z"
+            }
+          ]
+        },
+        "audit:379adfdd-a7db-4cfd-a714-92ee9f1a3081": [
+          {
+            "id": "7f50692f-31f6-4fc6-b8f3-a9cc9fecf30c",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "userDeleted",
+            "object_type": "user",
+            "object_id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:38.149Z"
+          }
+        ],
+        "deleted-account": {
+          "id": "379adfdd-a7db-4cfd-a714-92ee9f1a3081",
+          "absent": true,
+          "loginStatus": 401
+        },
+        "account:379adfdd-a7db-4cfd-a714-92ee9f1a3081": [],
+        "account:e7a2c4ec-efca-4b61-8cda-af5d52638be4": [
+          {
+            "id": "e7a2c4ec-efca-4b61-8cda-af5d52638be4",
+            "username": "author_2afd95d7-834",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-12": {
+      "status": "PASS",
+      "durationMs": 1184,
+      "startedAt": "2026-12-21T18:47:38.239Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+            "username": "owner_6045b087-abc",
+            "email": "owner_6045b087-abc@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:38.277Z"
+          },
+          "violations": [
+            {
+              "report_id": "c3d567ee-7d1d-4b40-9120-5d77f6a74983",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.466Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+            "username": "owner_6045b087-abc",
+            "email": "owner_6045b087-abc@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:38.277Z"
+          },
+          "violations": [
+            {
+              "report_id": "c3d567ee-7d1d-4b40-9120-5d77f6a74983",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.466Z"
+            },
+            {
+              "report_id": "9bd95cb6-9bed-48f2-ac88-46fece9b4056",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.512Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+            "username": "owner_6045b087-abc",
+            "email": "owner_6045b087-abc@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:38.277Z"
+          },
+          "violations": [
+            {
+              "report_id": "c3d567ee-7d1d-4b40-9120-5d77f6a74983",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.466Z"
+            },
+            {
+              "report_id": "9bd95cb6-9bed-48f2-ac88-46fece9b4056",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.512Z"
+            },
+            {
+              "report_id": "7ef7d6a0-af5a-4688-aed1-8d135ed106bc",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.547Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+            "username": "owner_6045b087-abc",
+            "email": "owner_6045b087-abc@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:38.277Z"
+          },
+          "violations": [
+            {
+              "report_id": "c3d567ee-7d1d-4b40-9120-5d77f6a74983",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.466Z"
+            },
+            {
+              "report_id": "9bd95cb6-9bed-48f2-ac88-46fece9b4056",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.512Z"
+            },
+            {
+              "report_id": "7ef7d6a0-af5a-4688-aed1-8d135ed106bc",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.547Z"
+            },
+            {
+              "report_id": "584f2dac-2a14-40a5-ba9f-c7ea02a872a0",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.583Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+            "username": "owner_6045b087-abc",
+            "email": "owner_6045b087-abc@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:38.619Z",
+            "createdAt": "2026-12-21T18:47:38.277Z"
+          },
+          "violations": [
+            {
+              "report_id": "c3d567ee-7d1d-4b40-9120-5d77f6a74983",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.466Z"
+            },
+            {
+              "report_id": "9bd95cb6-9bed-48f2-ac88-46fece9b4056",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.512Z"
+            },
+            {
+              "report_id": "7ef7d6a0-af5a-4688-aed1-8d135ed106bc",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.547Z"
+            },
+            {
+              "report_id": "584f2dac-2a14-40a5-ba9f-c7ea02a872a0",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.583Z"
+            },
+            {
+              "report_id": "07f472dc-988c-4c01-945b-45e298e7e7f8",
+              "user_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+              "created_at": "2026-12-21T18:47:38.618Z"
+            }
+          ]
+        },
+        "audit:144dfdb3-2fe7-429a-9e23-0e590cdb9b9e": [
+          {
+            "id": "c0c4d047-fe9f-4a13-a6a7-2af1356f36b3",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "userDeleted",
+            "object_type": "user",
+            "object_id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:39.000Z"
+          }
+        ],
+        "deleted-account": {
+          "id": "144dfdb3-2fe7-429a-9e23-0e590cdb9b9e",
+          "absent": true,
+          "loginStatus": 401
+        },
+        "account:144dfdb3-2fe7-429a-9e23-0e590cdb9b9e": [],
+        "account:d28280db-4bcd-4ed5-a7aa-a670c36b270d": [
+          {
+            "id": "d28280db-4bcd-4ed5-a7aa-a670c36b270d",
+            "username": "author_f6dc245a-ef7",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-13": {
+      "status": "PASS",
+      "durationMs": 695,
+      "startedAt": "2026-12-21T18:47:39.425Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+            "username": "owner_f107382f-d49",
+            "email": "owner_f107382f-d49@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:39.465Z"
+          },
+          "violations": [
+            {
+              "report_id": "f4940c53-5e09-4a8c-bbd4-b5841744a861",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.655Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+            "username": "owner_f107382f-d49",
+            "email": "owner_f107382f-d49@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:39.465Z"
+          },
+          "violations": [
+            {
+              "report_id": "f4940c53-5e09-4a8c-bbd4-b5841744a861",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.655Z"
+            },
+            {
+              "report_id": "cd7e62a8-5a39-405b-9381-d6c61af7cef3",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.699Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+            "username": "owner_f107382f-d49",
+            "email": "owner_f107382f-d49@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:39.465Z"
+          },
+          "violations": [
+            {
+              "report_id": "f4940c53-5e09-4a8c-bbd4-b5841744a861",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.655Z"
+            },
+            {
+              "report_id": "cd7e62a8-5a39-405b-9381-d6c61af7cef3",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.699Z"
+            },
+            {
+              "report_id": "a4f8ca7e-4dd3-47bd-8aa8-261ddd44d46f",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.736Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+            "username": "owner_f107382f-d49",
+            "email": "owner_f107382f-d49@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:39.465Z"
+          },
+          "violations": [
+            {
+              "report_id": "f4940c53-5e09-4a8c-bbd4-b5841744a861",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.655Z"
+            },
+            {
+              "report_id": "cd7e62a8-5a39-405b-9381-d6c61af7cef3",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.699Z"
+            },
+            {
+              "report_id": "a4f8ca7e-4dd3-47bd-8aa8-261ddd44d46f",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.736Z"
+            },
+            {
+              "report_id": "93e51955-942c-45a1-8d1c-36a78bb15ab6",
+              "user_id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+              "created_at": "2026-12-21T18:47:39.771Z"
+            }
+          ]
+        },
+        "account:a9d8f1eb-b76b-4433-bbd2-4468a13aaff9": [
+          {
+            "id": "a9d8f1eb-b76b-4433-bbd2-4468a13aaff9",
+            "username": "owner_f107382f-d49",
+            "status": "ACTIVE",
+            "confirmed_violations": 4,
+            "suspended_at": null
+          }
+        ],
+        "account:fa7bb867-e61e-4dc7-8024-a9603fef4519": [
+          {
+            "id": "fa7bb867-e61e-4dc7-8024-a9603fef4519",
+            "username": "author_c3f11617-552",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-14": {
+      "status": "PASS",
+      "durationMs": 662,
+      "startedAt": "2026-12-21T18:47:40.121Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+            "username": "owner_3aec4130-380",
+            "email": "owner_3aec4130-380@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.158Z"
+          },
+          "violations": [
+            {
+              "report_id": "258c07c9-999e-494e-8ffc-84ad7a5e20f2",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.341Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+            "username": "owner_3aec4130-380",
+            "email": "owner_3aec4130-380@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.158Z"
+          },
+          "violations": [
+            {
+              "report_id": "258c07c9-999e-494e-8ffc-84ad7a5e20f2",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.341Z"
+            },
+            {
+              "report_id": "8f9f906c-4a9b-4b04-90c8-e576d545852d",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.387Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+            "username": "owner_3aec4130-380",
+            "email": "owner_3aec4130-380@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.158Z"
+          },
+          "violations": [
+            {
+              "report_id": "258c07c9-999e-494e-8ffc-84ad7a5e20f2",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.341Z"
+            },
+            {
+              "report_id": "8f9f906c-4a9b-4b04-90c8-e576d545852d",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.387Z"
+            },
+            {
+              "report_id": "33fd154e-c5cb-421b-8a00-86a1ffd95a21",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.422Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+            "username": "owner_3aec4130-380",
+            "email": "owner_3aec4130-380@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.158Z"
+          },
+          "violations": [
+            {
+              "report_id": "258c07c9-999e-494e-8ffc-84ad7a5e20f2",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.341Z"
+            },
+            {
+              "report_id": "8f9f906c-4a9b-4b04-90c8-e576d545852d",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.387Z"
+            },
+            {
+              "report_id": "33fd154e-c5cb-421b-8a00-86a1ffd95a21",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.422Z"
+            },
+            {
+              "report_id": "88ee881a-ebce-475d-96fc-e80fd64e53e4",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.458Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+            "username": "owner_3aec4130-380",
+            "email": "owner_3aec4130-380@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:40.497Z",
+            "createdAt": "2026-12-21T18:47:40.158Z"
+          },
+          "violations": [
+            {
+              "report_id": "258c07c9-999e-494e-8ffc-84ad7a5e20f2",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.341Z"
+            },
+            {
+              "report_id": "8f9f906c-4a9b-4b04-90c8-e576d545852d",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.387Z"
+            },
+            {
+              "report_id": "33fd154e-c5cb-421b-8a00-86a1ffd95a21",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.422Z"
+            },
+            {
+              "report_id": "88ee881a-ebce-475d-96fc-e80fd64e53e4",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.458Z"
+            },
+            {
+              "report_id": "658b4d02-f83f-40ed-8a28-882a4d8fb536",
+              "user_id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+              "created_at": "2026-12-21T18:47:40.496Z"
+            }
+          ]
+        },
+        "account:b3304721-0a6f-4ec8-b738-49e217a85ef2": [
+          {
+            "id": "b3304721-0a6f-4ec8-b738-49e217a85ef2",
+            "username": "owner_3aec4130-380",
+            "status": "SUSPENDED",
+            "confirmed_violations": 5,
+            "suspended_at": "2026-12-21T18:47:40.497Z"
+          }
+        ],
+        "account:5eaac8ac-5c26-4f56-bc3a-e3ba6c623107": [
+          {
+            "id": "5eaac8ac-5c26-4f56-bc3a-e3ba6c623107",
+            "username": "author_a36ef3b2-316",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-15": {
+      "status": "PASS",
+      "durationMs": 717,
+      "startedAt": "2026-12-21T18:47:40.784Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+            "username": "owner_a9f509c6-148",
+            "email": "owner_a9f509c6-148@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.822Z"
+          },
+          "violations": [
+            {
+              "report_id": "b97c9e4a-115b-4ecb-bb9f-1316f99533e8",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.020Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+            "username": "owner_a9f509c6-148",
+            "email": "owner_a9f509c6-148@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.822Z"
+          },
+          "violations": [
+            {
+              "report_id": "b97c9e4a-115b-4ecb-bb9f-1316f99533e8",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.020Z"
+            },
+            {
+              "report_id": "656ac228-1f33-4441-9794-e927e7693e38",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.065Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+            "username": "owner_a9f509c6-148",
+            "email": "owner_a9f509c6-148@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.822Z"
+          },
+          "violations": [
+            {
+              "report_id": "b97c9e4a-115b-4ecb-bb9f-1316f99533e8",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.020Z"
+            },
+            {
+              "report_id": "656ac228-1f33-4441-9794-e927e7693e38",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.065Z"
+            },
+            {
+              "report_id": "bd0d84f5-6c2a-465f-936b-579e237bd6ea",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.101Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+            "username": "owner_a9f509c6-148",
+            "email": "owner_a9f509c6-148@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:40.822Z"
+          },
+          "violations": [
+            {
+              "report_id": "b97c9e4a-115b-4ecb-bb9f-1316f99533e8",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.020Z"
+            },
+            {
+              "report_id": "656ac228-1f33-4441-9794-e927e7693e38",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.065Z"
+            },
+            {
+              "report_id": "bd0d84f5-6c2a-465f-936b-579e237bd6ea",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.101Z"
+            },
+            {
+              "report_id": "12ccad22-c7e5-4015-97d5-8af398dcf42c",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.142Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+            "username": "owner_a9f509c6-148",
+            "email": "owner_a9f509c6-148@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:41.178Z",
+            "createdAt": "2026-12-21T18:47:40.822Z"
+          },
+          "violations": [
+            {
+              "report_id": "b97c9e4a-115b-4ecb-bb9f-1316f99533e8",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.020Z"
+            },
+            {
+              "report_id": "656ac228-1f33-4441-9794-e927e7693e38",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.065Z"
+            },
+            {
+              "report_id": "bd0d84f5-6c2a-465f-936b-579e237bd6ea",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.101Z"
+            },
+            {
+              "report_id": "12ccad22-c7e5-4015-97d5-8af398dcf42c",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.142Z"
+            },
+            {
+              "report_id": "b0803cb5-fba7-4631-b0e1-4783967822ab",
+              "user_id": "d7493a91-8e1c-4240-a6e0-a0815fc322cb",
+              "created_at": "2026-12-21T18:47:41.178Z"
+            }
+          ]
+        },
+        "account:d7493a91-8e1c-4240-a6e0-a0815fc322cb": [],
+        "account:1b99c823-eee9-4899-baad-4ccdece71c95": [
+          {
+            "id": "1b99c823-eee9-4899-baad-4ccdece71c95",
+            "username": "author_e7c15e3f-780",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ]
+      }
+    },
+    "TC-US8-16": {
+      "status": "PASS",
+      "durationMs": 1300,
+      "startedAt": "2026-12-21T18:47:41.502Z",
+      "error": null,
+      "attachments": [],
+      "state": {
+        "violation-step:1": {
+          "owner": {
+            "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "username": "owner_0c055aa4-b76",
+            "email": "owner_0c055aa4-b76@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 1,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:41.542Z"
+          },
+          "violations": [
+            {
+              "report_id": "d6a64f18-bc3d-41e0-ba6c-343e431b0a0d",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.886Z"
+            }
+          ]
+        },
+        "violation-step:2": {
+          "owner": {
+            "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "username": "owner_0c055aa4-b76",
+            "email": "owner_0c055aa4-b76@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 2,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:41.542Z"
+          },
+          "violations": [
+            {
+              "report_id": "d6a64f18-bc3d-41e0-ba6c-343e431b0a0d",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.886Z"
+            },
+            {
+              "report_id": "dbdf83e5-92cd-4a91-94d8-7ea9e97fd0b5",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.932Z"
+            }
+          ]
+        },
+        "violation-step:3": {
+          "owner": {
+            "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "username": "owner_0c055aa4-b76",
+            "email": "owner_0c055aa4-b76@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 3,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:41.542Z"
+          },
+          "violations": [
+            {
+              "report_id": "d6a64f18-bc3d-41e0-ba6c-343e431b0a0d",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.886Z"
+            },
+            {
+              "report_id": "dbdf83e5-92cd-4a91-94d8-7ea9e97fd0b5",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.932Z"
+            },
+            {
+              "report_id": "512abf25-ab78-4b60-a738-aaaa3c75a854",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.968Z"
+            }
+          ]
+        },
+        "violation-step:4": {
+          "owner": {
+            "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "username": "owner_0c055aa4-b76",
+            "email": "owner_0c055aa4-b76@acceptance.invalid",
+            "role": "USER",
+            "status": "ACTIVE",
+            "confirmedViolations": 4,
+            "suspendedAt": null,
+            "createdAt": "2026-12-21T18:47:41.542Z"
+          },
+          "violations": [
+            {
+              "report_id": "d6a64f18-bc3d-41e0-ba6c-343e431b0a0d",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.886Z"
+            },
+            {
+              "report_id": "dbdf83e5-92cd-4a91-94d8-7ea9e97fd0b5",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.932Z"
+            },
+            {
+              "report_id": "512abf25-ab78-4b60-a738-aaaa3c75a854",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.968Z"
+            },
+            {
+              "report_id": "4f07c038-f227-4020-a6cc-e5bd4afa85bd",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:42.009Z"
+            }
+          ]
+        },
+        "violation-step:5": {
+          "owner": {
+            "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "username": "owner_0c055aa4-b76",
+            "email": "owner_0c055aa4-b76@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:42.044Z",
+            "createdAt": "2026-12-21T18:47:41.542Z"
+          },
+          "violations": [
+            {
+              "report_id": "d6a64f18-bc3d-41e0-ba6c-343e431b0a0d",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.886Z"
+            },
+            {
+              "report_id": "dbdf83e5-92cd-4a91-94d8-7ea9e97fd0b5",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.932Z"
+            },
+            {
+              "report_id": "512abf25-ab78-4b60-a738-aaaa3c75a854",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:41.968Z"
+            },
+            {
+              "report_id": "4f07c038-f227-4020-a6cc-e5bd4afa85bd",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:42.009Z"
+            },
+            {
+              "report_id": "ea93ce9e-d810-4248-8283-9a4afae17291",
+              "user_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+              "created_at": "2026-12-21T18:47:42.044Z"
+            }
+          ]
+        },
+        "controlled-failure": {
+          "status": 502,
+          "account": {
+            "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "username": "owner_0c055aa4-b76",
+            "email": "owner_0c055aa4-b76@acceptance.invalid",
+            "role": "USER",
+            "status": "SUSPENDED",
+            "confirmedViolations": 5,
+            "suspendedAt": "2026-12-21T18:47:42.044Z",
+            "createdAt": "2026-12-21T18:47:41.542Z"
+          },
+          "accountRetained": true,
+          "successNotice": false
+        },
+        "audit:9b23c6a8-2c94-483d-87fb-c71c889fde4c": [
+          {
+            "id": "3b6ff8be-a2cc-4707-9a4d-287c12227919",
+            "actor_id": "0ff545ac-9a7e-4765-b34f-76d989b7b798",
+            "action": "userDeleted",
+            "object_type": "user",
+            "object_id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+            "changes": null,
+            "created_at": "2026-12-21T18:47:42.650Z"
+          }
+        ],
+        "deleted-account": {
+          "id": "9b23c6a8-2c94-483d-87fb-c71c889fde4c",
+          "absent": true,
+          "loginStatus": 401
+        },
+        "account:9b23c6a8-2c94-483d-87fb-c71c889fde4c": [],
+        "account:04ffebcb-1ecc-4fe8-a5a3-a5ad07ca6fc4": [
+          {
+            "id": "04ffebcb-1ecc-4fe8-a5a3-a5ad07ca6fc4",
+            "username": "author_181008e0-955",
+            "status": "ACTIVE",
+            "confirmed_violations": 0,
+            "suspended_at": null
+          }
+        ],
+        "account:326c1576-3a45-4906-81cd-4efe8ab6e137": [
+          {
+            "id": "326c1576-3a45-4906-81cd-4efe8ab6e137",
+            "username": "unrelated_977348e1-821",
+            "status": "ACTIVE",
+            "confirmed_violations": 1,
+            "suspended_at": null
+          }
+        ]
+      }
+    }
+  }
+}
