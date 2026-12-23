@@ -77,6 +77,11 @@ endpoint. That authorization must be tested when a detail route is implemented.
 ## Defects and gaps
 
 **DEF-US10-01 — Suspended account can create collections with an existing token.**
+
+> **Closed 2026-12-23, not a defect.** The final Business Model allows it: US-10, "A suspended user can also create
+> a collection (User account BR-04)". TC-US10-13 now expects 201 and no longer uses `it.fails`. The text below and
+> the results above describe the state of 2026-11-24.
+
 Reproduce: log in as active A, change A's account status to `SUSPENDED`, then
 POST `{ "name": "Suspended attempt" }` using the previously issued cookie.
 Expected under US-10: rejection and no collection write. Actual: 201 and a new

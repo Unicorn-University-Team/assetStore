@@ -17,8 +17,7 @@ export interface ReportView {
 }
 
 // report/list and report/get add the user names from identity (null when the user no longer exists or identity did
-// not answer). AM report/get step 3 asks for them; in report/list they are an addition to the AM dtoOut, the admin
-// report table shows them. The other answers (create, accept, deny) have no names, as in the AM.
+// not answer). The other answers (create, accept, deny) have no names. Both as in the AM.
 export interface NamedReportView extends ReportView {
   assetOwnerName: string | null;
   authorName: string | null;
