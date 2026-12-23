@@ -188,17 +188,15 @@ describe('US-10 — private collections and required name', () => {
     await assertNoCreation({ name: 'Valid', description: 'd'.repeat(2001) }, '"description" must be at most 2000 characters');
   });
 
-  // DEF-US10-01: expected failure until creation checks the current account status.
-  // Keep the required behavior below; remove `.fails` when the backend defect is fixed.
-  it.fails('TC-US10-13 [DEF-US10-01]: user suspended after login must not create with their existing access cookie', async () => {
+  // BM US-10, User account BR-04: a suspended user can also create a collection (formerly tracked as DEF-US10-01).
+  it('TC-US10-13: user suspended after login can still create a collection with their existing access cookie', async () => {
     users.get(userA)!.status = 'SUSPENDED';
-    const before = structuredClone([...collections]);
     const response = await create({ name: 'Suspended attempt' }, cookieA);
-    // US-10 requires an active account; no exact rejection status is specified for collections.
-    expect(response.status).toBeGreaterThanOrEqual(400);
-    expect(response.status).toBeLessThan(500);
-    expect([...collections]).toEqual(before);
-    expect(communityPrisma.collection.create).not.toHaveBeenCalled();
+    expect(response.status).toBe(201);
+    const collection = await response.json() as CollectionView;
+    expect(collection).toMatchObject({ ownerId: userA, name: 'Suspended attempt' });
+    expect(await list(cookieA)).toEqual([collection]);
+    expect(await list(cookieB)).toEqual([]);
   });
 
   it('TC-US10-14: supplied ownerId cannot transfer ownership to B', async () => {

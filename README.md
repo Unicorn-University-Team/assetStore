@@ -213,9 +213,7 @@ npm test -w @assetstore/catalog           # jen jedna služba
 npm run test:us9 -w @assetstore/catalog   # jen jeden scénář (další: test:us2, community test:us10)
 ```
 
-Testy jsou v `services/<služba>/test/` (podrobnosti v `test/README.md` dané služby). Test
-`TC-US10-13` je označený `it.fails`: hlídá známou chybu DEF-US10-01 (viz [Kolekce](#kolekce)) a po její opravě se
-`.fails` odstraní.
+Testy jsou v `services/<služba>/test/` (podrobnosti v `test/README.md` dané služby).
 
 ## Databáze a migrace
 
@@ -429,7 +427,7 @@ při čtení doptají identity přes `/internal` (viz [Komunikace mezi službami
 | Metoda | Cesta | Kdo | Co dělá |
 |---|---|---|---|
 | `POST` | `/api/assets/:id/reports` | přihlášený | US-5: `{ reason }` → **201** report; zablokovaný uživatel (`SUSPENDED`) → **403** |
-| `GET` | `/api/reports?status=&assetOwnerId=&pageIndex=&pageSize=` | admin | seznam od nejnovějších; `status` `open` (výchozí), `resolved`, `rejected` nebo `all`; `assetOwnerId` (nepovinné, UUID) = jen reporty na assety tohoto vlastníka; stránky jako u assetů: `{ itemList, pageInfo }`; každý report navíc `assetOwnerName` a `authorName` od identity (v AM `report/list` nejsou, ukazuje je tabulka v adminu; identity neodpoví → `null`, seznam funguje dál) |
+| `GET` | `/api/reports?status=&assetOwnerId=&pageIndex=&pageSize=` | admin | seznam od nejnovějších; `status` `open` (výchozí), `resolved`, `rejected` nebo `all`; `assetOwnerId` (nepovinné, UUID) = jen reporty na assety tohoto vlastníka; stránky jako u assetů: `{ itemList, pageInfo }`; každý report navíc `assetOwnerName` a `authorName` od identity (AM `report/list`; identity neodpoví → `null`, seznam funguje dál) |
 | `GET` | `/api/reports/:id` | admin | jeden report (AM `report/get`) + `assetOwnerName`, `authorName`, `assetOwnerStatus` (`ACTIVE`/`SUSPENDED`, smazaný vlastník `null`) od identity a `assetExists` od catalogu; identity nebo catalog neodpoví **503** |
 | `POST` | `/api/reports/:id/accept` | admin | US-6 (AM `report/accept`): přijetí, `open` → `resolved`, vlastníkovi assetu přibude potvrzené porušení (identity `user/addViolation`, při pátém se zablokuje), zapíše `reportResolved` do audit logu. Odpověď = report + `assetOwnerStatus`, `assetOwnerConfirmedViolations`. Rozhodnutý report **409**, identity neodpoví **503** (report zůstane `open`); když se nepovede uložit report, porušení se vezme zpět (`user/removeViolation`). Asset ani vlastník se nemažou, to je další krok admina |
 | `POST` | `/api/reports/:id/deny` | admin | US-7 (AM `report/deny`): zamítnutí, `open` → `rejected`, zapíše `reportRejected` do audit logu |
@@ -515,9 +513,9 @@ vidí jen on.
 - `name` je povinný, 1–100 znaků, `description` nepovinný, nejvýš 2000 znaků (obojí se ořízne), jinak **400**.
   Bez přihlášení **401**.
 - **Kolekce v odpovědi:** `id`, `ownerId`, `name`, `description`, `createdAt`.
-- **Známá chyba DEF-US10-01:** vytvoření kolekce (ani recenze) nekontroluje aktuální stav účtu, takže uživatel
-  zablokovaný po přihlášení může s platným access tokenem (až 15 minut) ještě kolekci vytvořit. Hlídá to test
-  `TC-US10-13` (`it.fails`) v `services/community/test/us-10-collection-visibility.spec.ts`.
+- **Zablokovaný uživatel** může kolekci vytvořit (BM US-10, User account BR-04), proto `collection/create` stav účtu
+  nekontroluje. Prakticky jen s access tokenem vydaným před zablokováním (platí až 15 minut), znovu se nepřihlásí.
+  Ověřuje to test `TC-US10-13`.
 
 ## Přihlášení
 
