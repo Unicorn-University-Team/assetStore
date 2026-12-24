@@ -1,3 +1,4 @@
+import { getAsset } from './assets'
 import { apiDelete, apiGet, apiPost } from './client'
 
 export type CollectionSummary = {
@@ -43,6 +44,23 @@ export async function getCollection(id: string, page = 1, signal?: AbortSignal):
     pageSize: collection.pageInfo.pageSize,
     total: collection.pageInfo.total,
   }
+}
+
+// The first assets of a collection with their preview images, for the cover of its card.
+export const COVER_SIZE = 3
+export type CollectionCoverAsset = CollectionAssetSummary & { previewUrl: string | null }
+export type CollectionCover = { assets: CollectionCoverAsset[]; total: number }
+
+// The collection knows only the id, name and type of its assets; the preview image comes from the catalogue.
+export async function getCollectionCover(id: string, signal?: AbortSignal): Promise<CollectionCover> {
+  const query = new URLSearchParams({ pageIndex: '0', pageSize: String(COVER_SIZE) })
+  const collection = await apiGet<CollectionDetails>(`/collections/${encodeURIComponent(id)}?${query}`, signal)
+  const assets = await Promise.all(collection.assetList.map(async (asset) => {
+    // One asset that fails to load only loses its picture, not the whole cover.
+    const previewUrl = await getAsset(asset.id, signal).then((full) => full.previewUrl, () => null)
+    return { ...asset, previewUrl }
+  }))
+  return { assets, total: collection.pageInfo.total }
 }
 
 // US-11: the owner adds a published asset to one of their collections.
